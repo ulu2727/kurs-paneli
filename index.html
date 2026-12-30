@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_content = '''<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EtütPro — Kurs & Etüt Merkezi Yönetim Paneli</title>
+  <title>EtütPro — Kurs &amp; Etüt Merkezi Yönetim Paneli</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -329,7 +329,7 @@
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-indigo-50/50">
         <div class="min-w-0">
-          <h3 class="font-bold text-slate-900 text-base">Deneme Geçmişi & Gelişim Grafiği</h3>
+          <h3 class="font-bold text-slate-900 text-base">Deneme Geçmişi &amp; Gelişim Grafiği</h3>
           <p class="text-xs text-slate-600 truncate" id="history-modal-student-label"></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -645,7 +645,7 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
     function normalizePhone(raw) {
-      const digits = String(raw || '').replace(/\D/g, '');
+      const digits = String(raw || '').replace(/\\D/g, '');
       if (!digits) return '';
       if (digits.startsWith('90')) return digits;
       if (digits.startsWith('0')) return '9' + digits;
@@ -902,8 +902,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div><h2 class="text-2xl font-bold text-slate-900">Panel Özeti</h2><p class="text-sm text-slate-500">Kurum: ${escapeHtml(state.institution?.name || '-')} • Rol: <b>${escapeHtml(role)}</b> • ${todayStr}</p></div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">JSON Yedek</button>
-            <button onclick="exportBackupCsvBundle()" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV Yedek</button>
             ${role !== 'muhasebe' ? `<button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">+ Yeni Öğrenci</button>` : ''}
           </div>
         </div>
@@ -973,7 +971,7 @@
         if (error) return showToast('Yoklama kaydedilemedi: ' + error.message, 'error');
         await Promise.all([fetchAttendanceToday(), fetchAttendanceHistory()]);
         const absentList = rows.filter(r => r.status === 'absent').map(r => ({ student: state.students.find(s => String(s.id) === String(r.student_id)), note: r.note })).filter(x => x.student);
-        state.lastAbsenceSummaryText = absentList.map(x => `${x.student.name} (${x.student.phone})`).join('\n');
+        state.lastAbsenceSummaryText = absentList.map(x => `${x.student.name} (${x.student.phone})`).join('\\n');
         document.getElementById('summary-subtitle').textContent = `${getClassDisplayName(classId)} • ${date} • ${absentList.length} devamsız`;
         document.getElementById('attendance-summary-body').innerHTML = absentList.length === 0 ? `<p class="text-sm text-slate-600">Devamsız öğrenci yok.</p>` : absentList.map(({ student: s, note }) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 mb-2"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)}</p><p class="text-xs text-slate-500">${escapeHtml(s.parentName)}${note ? ` • ${escapeHtml(note)}` : ''}</p></div><a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, date))}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold shrink-0">WhatsApp</a></div>`).join('');
         openModal('modal-attendance-summary'); showToast('Yoklama kaydedildi.');
@@ -1033,7 +1031,7 @@
           <select onchange="state.studentClassFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="ALL">Tüm Sınıflar</option>${state.classes.map(c => `<option value="${c.id}" ${String(state.studentClassFilter) === String(c.id) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select>
           <select onchange="state.studentStatusFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">${[['ACTIVE', 'Aktif'], ['FROZEN', 'Donduruldu'], ['GRADUATED', 'Mezun'], ['ALL', 'Tümü']].map(([v, l]) => `<option value="${v}" ${state.studentStatusFilter === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[980px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Sınıf & Durum</th><th class="px-5 py-3">Deneme Netleri</th><th class="px-5 py-3">Veli / Tel</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>` : filtered.map(s => { const stMeta = STUDENT_STATUS_META[s.status || 'active'] || STUDENT_STATUS_META.active; return `<tr class="hover:bg-slate-50/70 align-top"><td class="px-5 py-3.5 font-semibold text-slate-900"><button type="button" onclick="openExamHistoryModal('${s.id}')" class="hover:text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button></td><td class="px-5 py-3.5 whitespace-nowrap space-y-1"><span class="block text-xs font-bold text-indigo-700">${escapeHtml(getClassDisplayName(s.classId))}</span><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${stMeta.badge}">${stMeta.label}</span></td><td class="px-5 py-3.5">${renderExamNetBadges(s.id)}</td><td class="px-5 py-3.5 text-slate-600 whitespace-nowrap"><span class="block text-xs font-medium text-slate-800">${escapeHtml(s.parentName)}</span><span class="text-xs">${escapeHtml(s.phone)}</span></td><td class="px-5 py-3.5 whitespace-nowrap"><div class="flex items-center justify-end gap-1.5"><button onclick="openReportCard('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Karne</button><button onclick="openExamModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Net Gir</button><button onclick="openEditStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Düzenle</button><button onclick="handleDeleteStudent('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[980px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Sınıf &amp; Durum</th><th class="px-5 py-3">Deneme Netleri</th><th class="px-5 py-3">Veli / Tel</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>` : filtered.map(s => { const stMeta = STUDENT_STATUS_META[s.status || 'active'] || STUDENT_STATUS_META.active; return `<tr class="hover:bg-slate-50/70 align-top"><td class="px-5 py-3.5 font-semibold text-slate-900"><button type="button" onclick="openExamHistoryModal('${s.id}')" class="hover:text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button></td><td class="px-5 py-3.5 whitespace-nowrap space-y-1"><span class="block text-xs font-bold text-indigo-700">${escapeHtml(getClassDisplayName(s.classId))}</span><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${stMeta.badge}">${stMeta.label}</span></td><td class="px-5 py-3.5">${renderExamNetBadges(s.id)}</td><td class="px-5 py-3.5 text-slate-600 whitespace-nowrap"><span class="block text-xs font-medium text-slate-800">${escapeHtml(s.parentName)}</span><span class="text-xs">${escapeHtml(s.phone)}</span></td><td class="px-5 py-3.5 whitespace-nowrap"><div class="flex items-center justify-end gap-1.5"><button onclick="openReportCard('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Karne</button><button onclick="openExamModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Net Gir</button><button onclick="openEditStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Düzenle</button><button onclick="handleDeleteStudent('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
     }
 
     function previewStudentsCsvFile(input) {
@@ -1045,7 +1043,7 @@
     async function handleImportStudentsCsv(e) {
       e.preventDefault();
       const raw = document.getElementById('students-csv-text').value || '';
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
       const rows = [];
       for (const line of lines) {
         const sep = line.includes(';') ? ';' : ',';
@@ -1109,7 +1107,7 @@
 
       document.getElementById('print-layer-title').textContent = 'Veli Karnesi Önizleme';
       document.getElementById('report-card-content').innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5"><div><p class="text-xs font-bold uppercase text-indigo-600">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Öğrenci & Veli Karnesi</h2></div><div class="text-right"><p class="text-lg font-bold">${escapeHtml(s.name)}</p><p class="text-xs text-slate-600">Sınıf: <b>${escapeHtml(getClassDisplayName(s.classId))}</b></p></div></div>
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5"><div><p class="text-xs font-bold uppercase text-indigo-600">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Öğrenci &amp; Veli Karnesi</h2></div><div class="text-right"><p class="text-lg font-bold">${escapeHtml(s.name)}</p><p class="text-xs text-slate-600">Sınıf: <b>${escapeHtml(getClassDisplayName(s.classId))}</b></p></div></div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Son Net</p><p class="text-2xl font-extrabold text-indigo-700">${latest ? formatNum(latest.total_net) : '-'}</p></div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Sınıf Ortalaması</p><p class="text-2xl font-extrabold text-slate-900">${classAvg ?? '-'}</p></div>
@@ -1181,8 +1179,10 @@
 
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div><h2 class="text-2xl font-bold text-slate-900">Ödemeler & Kasa</h2><p class="text-xs text-slate-500">Kısmi tahsilat, makbuz, mükerrer korumalı toplu aidat, gider defteri ve CSV</p></div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Ödemeler &amp; Kasa</h2><p class="text-xs text-slate-500">Kısmi tahsilat, makbuz, mükerrer korumalı toplu aidat, gider defteri ve yedekleme</p></div>
           <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportBackupJson()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">JSON Yedek</button>
+            <button onclick="exportBackupCsvBundle()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV Yedek</button>
             <button onclick="exportPaymentsCsv()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV / Excel</button>
             <button onclick="openBulkPaymentModal()" class="px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Sınıfa Toplu Aidat</button>
             <button onclick="openNewPaymentModal()" class="px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">+ Aidat</button>
@@ -1291,7 +1291,7 @@
 
     function downloadCsvFile(filename, rows) {
       const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const content = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+      const content = '\\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\\r\\n');
       const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename;
@@ -1359,3 +1359,19 @@
   </script>
 </body>
 </html>
+'''
+
+# Fix double-escaped sequences inside the JS template so the generated HTML is valid JS
+fixed_html = (
+    html_content
+    .replace("replace(/\\\\D/g, '')", "replace(/\\D/g, '')")
+    .replace("split(/\\\\r?\\\\n/)", "split(/\\r?\\n/)")
+    .replace("join('\\\\n')", "join('\\n')")
+    .replace("content = '\\\\uFEFF'", "content = '\\uFEFF'")
+    .replace("join('\\\\r\\\\n')", "join('\\r\\n')")
+)
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(fixed_html)
+
+print("Wrote index.html, bytes:", len(fixed_html.encode('utf-8')), "lines:", fixed_html.count('\n') + 1)
