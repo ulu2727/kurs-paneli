@@ -175,7 +175,9 @@
         { id: '7A', name: '7-A Ortaokul', schedule: '10:00 - 13:00' },
         { id: '11A', name: '11-A YKS Hazırlık', schedule: '14:00 - 17:30' },
       ],
-      students: [], attendanceToday: [],
+      students: [],
+      attendanceToday: [],
+      attendanceSelectedDateRows: [],
       attendanceDraft: { selectedClassId: '12A', date: todayStr, records: {} },
       studentSearch: '', studentClassFilter: 'ALL',
     };
@@ -229,7 +231,7 @@
     async function handleLogout() {
       await sb.auth.signOut();
       state.session = null; state.profile = null; state.institution = null;
-      state.students = []; state.attendanceToday = [];
+      state.students = []; state.attendanceToday = []; state.attendanceSelectedDateRows = [];
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
@@ -250,7 +252,7 @@
       document.getElementById('user-role-label').textContent = profile.role || 'Kurum Kullanıcısı';
       document.getElementById('user-initials').textContent = (profile.full_name || state.session.user.email || 'KP').slice(0, 2).toUpperCase();
       await Promise.all([fetchStudents(), fetchAttendanceToday()]);
-      initAttendanceDraft(state.attendanceDraft.selectedClassId);
+      await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       render();
     }
 
@@ -266,10 +268,21 @@
       }));
     }
 
+    async function fetchAttendanceByDate(dateStr) {
+      const { data, error } = await sb
+        .from('attendance')
+        .select('id, student_id, session_date, status, note')
+        .eq('session_date', dateStr);
+      if (error) { showToast('Yoklama yüklenemedi: ' + error.message, 'error'); return []; }
+      return data || [];
+    }
+
     async function fetchAttendanceToday() {
-      const { data, error } = await sb.from('attendance').select('id, student_id, class_id, date, status, note').eq('date', todayStr);
-      if (error) { showToast('Yoklama yüklenemedi: ' + error.message, 'error'); return; }
-      state.attendanceToday = data || [];
+      const rows = await fetchAttendanceByDate(todayStr);
+      state.attendanceToday = rows;
+      if (state.attendanceDraft.date === todayStr) {
+        state.attendanceSelectedDateRows = rows;
+      }
     }
 
     function renderNav() {
@@ -285,9 +298,11 @@
       ).join('') + `</div>`;
     }
 
-    function navigate(viewId) {
+    async function navigate(viewId) {
       state.activeView = viewId;
-      if (viewId === 'attendance') initAttendanceDraft(state.attendanceDraft.selectedClassId);
+      if (viewId === 'attendance') {
+        await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
+      }
       render();
     }
     function render() {
@@ -320,15 +335,29 @@
         </div>`;
     }
 
-    function initAttendanceDraft(classId) {
+    async function initAttendanceDraft(classId, dateStr = state.attendanceDraft.date) {
       state.attendanceDraft.selectedClassId = classId;
+      state.attendanceDraft.date = dateStr;
+      const rows = dateStr === todayStr ? state.attendanceToday : await fetchAttendanceByDate(dateStr);
+      state.attendanceSelectedDateRows = rows;
       const records = {};
       state.students.filter(s => s.classId === classId).forEach(s => {
-        const ex = state.attendanceToday.find(a => String(a.student_id) === String(s.id) && a.date === state.attendanceDraft.date);
+        const ex = rows.find(a => String(a.student_id) === String(s.id) && a.session_date === dateStr);
         records[s.id] = { status: ex?.status || 'present', note: ex?.note || '' };
       });
       state.attendanceDraft.records = records;
     }
+
+    async function onAttendanceDateChange(dateStr) {
+      await initAttendanceDraft(state.attendanceDraft.selectedClassId, dateStr);
+      render();
+    }
+
+    async function onAttendanceClassChange(classId) {
+      await initAttendanceDraft(classId, state.attendanceDraft.date);
+      render();
+    }
+
     function cycleStudentStatus(id) {
       const rec = state.attendanceDraft.records[id];
       if (!rec) return;
@@ -340,17 +369,22 @@
       const classId = state.attendanceDraft.selectedClassId;
       const date = state.attendanceDraft.date;
       const rows = Object.entries(state.attendanceDraft.records).map(([studentId, rec]) => ({
-        institution_id: state.profile?.institution_id, student_id: studentId, class_id: classId, date, status: rec.status, note: rec.note || null,
+        institution_id: state.profile?.institution_id,
+        student_id: studentId,
+        session_date: date,
+        status: rec.status,
+        note: rec.note || null,
       }));
       if (!rows.length) return showToast('Bu sınıfta öğrenci yok.', 'error');
-      const { error } = await sb.from('attendance').upsert(rows, { onConflict: 'student_id,date' });
+      const { error } = await sb.from('attendance').upsert(rows, { onConflict: 'student_id,session_date' });
       if (error) return showToast('Yoklama kaydedilemedi: ' + error.message, 'error');
       await fetchAttendanceToday();
+      state.attendanceSelectedDateRows = await fetchAttendanceByDate(date);
       const absentList = rows.filter(r => r.status === 'absent').map(r => state.students.find(s => String(s.id) === String(r.student_id))).filter(Boolean);
       document.getElementById('summary-subtitle').textContent = `${classId} • ${date}`;
       document.getElementById('attendance-summary-body').innerHTML = absentList.length === 0
         ? `<p class="text-sm text-slate-600">Devamsız öğrenci yok.</p>`
-        : absentList.map(s => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between mb-2"><span class="text-sm font-semibold">${s.name}</span><a href="${buildWhatsAppUrl(s.phone, `Sayın ${s.parentName}, öğrencimiz ${s.name} bugün derse katılmamıştır. — ${state.institution?.name || 'EtütPro'}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a></div>`).join('');
+        : absentList.map(s => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between mb-2"><span class="text-sm font-semibold">${s.name}</span><a href="${buildWhatsAppUrl(s.phone, `Sayın ${s.parentName}, öğrencimiz ${s.name} ${date} tarihinde derse katılmamıştır. — ${state.institution?.name || 'EtütPro'}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a></div>`).join('');
       openModal('modal-attendance-summary');
       showToast('Yoklama Supabase’e kaydedildi.');
     }
@@ -359,8 +393,8 @@
       const classId = state.attendanceDraft.selectedClassId;
       const list = state.students.filter(s => s.classId === classId);
       return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 class="text-2xl font-bold text-slate-900">Yoklama</h2><input type="date" value="${state.attendanceDraft.date}" onchange="state.attendanceDraft.date = this.value; initAttendanceDraft('${classId}'); render();" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm" /></div>
-        <div class="flex gap-2 overflow-x-auto pb-2 mb-4">${state.classes.map(c => `<button onclick="initAttendanceDraft('${c.id}'); render();" class="px-4 py-2 rounded-xl border text-xs font-bold shrink-0 ${c.id === classId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">${c.name}</button>`).join('')}</div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 class="text-2xl font-bold text-slate-900">Yoklama</h2><input type="date" value="${state.attendanceDraft.date}" onchange="onAttendanceDateChange(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm" /></div>
+        <div class="flex gap-2 overflow-x-auto pb-2 mb-4">${state.classes.map(c => `<button onclick="onAttendanceClassChange('${c.id}')" class="px-4 py-2 rounded-xl border text-xs font-bold shrink-0 ${c.id === classId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">${c.name}</button>`).join('')}</div>
         <div class="space-y-2.5 mb-24">${list.length === 0 ? `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500 text-center">Bu sınıfta kayıtlı öğrenci yok.</div>` : list.map(s => {
           const meta = STATUS_META[(state.attendanceDraft.records[s.id] || { status: 'present' }).status];
           return `<div onclick="cycleStudentStatus('${s.id}')" class="cursor-pointer p-4 rounded-2xl border flex items-center justify-between ${meta.bg}"><div><p class="text-sm font-bold text-slate-900">${s.name}</p><p class="text-xs text-slate-600">Veli: ${s.parentName}</p></div><span class="px-3 py-1.5 rounded-xl text-xs font-bold ${meta.badge}">${meta.label}</span></div>`;
@@ -393,7 +427,9 @@
       });
       if (error) return showToast('Öğrenci eklenemedi: ' + error.message, 'error');
       e.target.reset(); closeModal('modal-new-student');
-      await fetchStudents(); initAttendanceDraft(state.attendanceDraft.selectedClassId); render();
+      await fetchStudents();
+      await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
+      render();
       showToast(`${name} Supabase’e kaydedildi.`);
     }
 
