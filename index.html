@@ -27,33 +27,13 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-
     @media print {
-      html, body {
-        background: #ffffff !important;
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-      }
+      html, body { background: #ffffff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
       .safe-pb { padding-bottom: 0 !important; }
       body.printing-report > *:not(#print-report-layer) { display: none !important; }
-      #print-report-layer {
-        display: block !important;
-        position: static !important;
-        inset: auto !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
+      #print-report-layer { display: block !important; position: static !important; inset: auto !important; background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
       .no-print { display: none !important; }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        max-width: 100% !important;
-        border-radius: 12px !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; max-width: 100% !important; border-radius: 12px !important; page-break-inside: avoid; break-inside: avoid; }
     }
   </style>
 </head>
@@ -69,7 +49,7 @@
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900">EtütPro Giriş</h1>
-          <p class="text-xs text-slate-500">Kurum hesabınızla oturum açın</p>
+          <p class="text-xs text-slate-500">Kurum veya öğretmen hesabınızla oturum açın</p>
         </div>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -102,13 +82,13 @@
     </div>
     <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="desktop-nav"></nav>
     <div class="p-4 border-t border-slate-100 space-y-2.5">
-      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+      <button type="button" onclick="openProfileModal()" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200/80 text-left transition">
         <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0" id="user-initials">KP</div>
         <div class="min-w-0 flex-1">
           <p class="text-xs font-semibold text-slate-900 truncate" id="user-email-label">Oturum açılmadı</p>
-          <p class="text-[11px] text-slate-500 truncate" id="user-role-label">Kurum Kullanıcısı</p>
+          <p class="text-[11px] text-slate-500 truncate" id="user-role-label">Profili Gör</p>
         </div>
-      </div>
+      </button>
       <button onclick="handleLogout()" class="w-full py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-rose-600 transition">Çıkış Yap</button>
     </div>
   </aside>
@@ -119,13 +99,13 @@
       <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
         <i data-lucide="graduation-cap" class="w-4 h-4"></i>
       </div>
-      <span class="font-bold text-sm text-slate-900 truncate" id="mobile-inst-name">EtütPro</span>
+      <button type="button" onclick="openProfileModal()" class="font-bold text-sm text-slate-900 truncate text-left" id="mobile-inst-name">EtütPro</button>
     </div>
     <div class="flex items-center gap-1.5">
-      <button onclick="openClassesModal()" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1">
+      <button id="mobile-classes-btn" onclick="openClassesModal()" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1">
         <i data-lucide="layers" class="w-4 h-4"></i><span>Sınıf</span>
       </button>
-      <button onclick="openNewStudentModal()" class="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1">
+      <button id="mobile-student-btn" onclick="openNewStudentModal()" class="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1">
         <i data-lucide="user-plus" class="w-4 h-4"></i><span>Öğrenci</span>
       </button>
       <button onclick="handleLogout()" class="p-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold">Çıkış</button>
@@ -141,6 +121,39 @@
 
   <!-- MOBILE NAV -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 no-print" id="mobile-nav"></nav>
+
+  <!-- MODAL: Profilim & Kurum Bilgisi -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Profilim &amp; Kurum Bilgisi</h3>
+          <p class="text-xs text-slate-500">Yetki ve kurum eşleşmesi</p>
+        </div>
+        <button onclick="closeModal('modal-profile')" class="p-1.5 rounded-lg text-slate-400 hover:bg-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleSaveProfile(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad</label>
+          <input type="text" id="profile-full-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="block text-[11px] text-slate-500">Rol</span>
+            <span class="text-xs font-bold text-slate-900" id="profile-role-text">-</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="block text-[11px] text-slate-500">Kurum</span>
+            <span class="text-xs font-bold text-slate-900 truncate block" id="profile-inst-text">-</span>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Kapat</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL: Sınıf Yönetimi -->
   <div id="modal-classes" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
@@ -273,7 +286,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/60">
         <div>
           <h3 class="font-bold text-slate-900 text-base">CSV ile Toplu Öğrenci Aktar</h3>
-          <p class="text-xs text-slate-600">Format: Ad Soyad;SınıfKodu;Veli Adı;Telefon (virgül veya noktalı virgül)</p>
+          <p class="text-xs text-slate-600">Format: Ad Soyad;SınıfKodu;Veli Adı;Telefon</p>
         </div>
         <button onclick="closeModal('modal-import-students')" class="p-1.5 rounded-lg text-slate-400 hover:bg-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -288,7 +301,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Deneme Neti Gir / Güncelle -->
+  <!-- MODAL: Deneme Neti Gir -->
   <div id="modal-exam-result" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -324,7 +337,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Deneme Geçmişi, SVG Grafik ve Net Değişimi -->
+  <!-- MODAL: Deneme Geçmişi -->
   <div id="modal-exam-history" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-indigo-50/50">
@@ -345,7 +358,7 @@
     </div>
   </div>
 
-  <!-- MODAL / PRINT LAYER: Yazdırılabilir Karne & Makbuz -->
+  <!-- PRINT LAYER -->
   <div id="print-report-layer" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
     <div class="print-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50 no-print">
@@ -364,7 +377,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Yeni Aidat / Ödeme Kaydı -->
+  <!-- MODAL: Yeni Aidat -->
   <div id="modal-new-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -453,7 +466,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Sınıfa Toplu Aylık Aidat -->
+  <!-- MODAL: Toplu Aidat -->
   <div id="modal-bulk-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60">
@@ -589,7 +602,6 @@
       { id: '7A', name: '7-A Ortaokul', schedule: '10:00 - 13:00' },
       { id: '11A', name: '11-A YKS Hazırlık', schedule: '14:00 - 17:30' },
     ];
-
     const EXAM_PRESETS = {
       LGS: ['Türkçe', 'Matematik', 'Fen', 'İnkılap', 'İngilizce', 'Din'],
       TYT: ['Türkçe', 'Matematik', 'Fen', 'Sosyal'],
@@ -625,37 +637,28 @@
       graduated: { label: 'Mezun', badge: 'bg-slate-200 text-slate-700' },
     };
     const ALL_NAV_ITEMS = [
-      { id: 'dashboard', label: 'Ana Sayfa', shortLabel: 'Özet', icon: 'layout-dashboard', roles: ['admin', 'mudur', 'muhasebe', 'ogretmen'] },
-      { id: 'attendance', label: 'Yoklama', shortLabel: 'Yoklama', icon: 'clipboard-check', roles: ['admin', 'mudur', 'ogretmen'] },
-      { id: 'students', label: 'Öğrenciler', shortLabel: 'Öğrenci', icon: 'users', roles: ['admin', 'mudur', 'ogretmen'] },
-      { id: 'payments', label: 'Ödemeler & Kasa', shortLabel: 'Kasa', icon: 'wallet', roles: ['admin', 'mudur', 'muhasebe'] },
+      { id: 'dashboard', label: 'Ana Sayfa', shortLabel: 'Özet', icon: 'layout-dashboard', roles: ['admin', 'muhasebe', 'ogretmen'] },
+      { id: 'attendance', label: 'Yoklama', shortLabel: 'Yoklama', icon: 'clipboard-check', roles: ['admin', 'ogretmen'] },
+      { id: 'students', label: 'Öğrenciler', shortLabel: 'Öğrenci', icon: 'users', roles: ['admin', 'ogretmen'] },
+      { id: 'payments', label: 'Ödemeler & Kasa', shortLabel: 'Kasa', icon: 'wallet', roles: ['admin', 'muhasebe'] },
     ];
 
     function getRoleKey() {
-      const r = String(state.profile?.role || 'admin').toLowerCase();
+      const r = String(state.profile?.role || 'ogretmen').toLowerCase();
       if (r.includes('muhasebe') || r.includes('kasa')) return 'muhasebe';
       if (r.includes('ogretmen') || r.includes('öğretmen')) return 'ogretmen';
       return 'admin';
     }
-    function getAllowedNavItems() {
-      const role = getRoleKey();
-      return ALL_NAV_ITEMS.filter(n => n.roles.includes(role));
-    }
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-    function normalizePhone(raw) {
-      const digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('90')) return digits;
-      if (digits.startsWith('0')) return '9' + digits;
-      return '90' + digits;
-    }
-    function formatTRY(val) {
-      const safeVal = Number.isFinite(Number(val)) ? Number(val) : 0;
-      const formatted = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(safeVal);
-      return `${formatted} TL`;
-    }
+    const canDelete = () => getRoleKey() === 'admin';
+    const canManageClasses = () => getRoleKey() === 'admin';
+    const canExportBackup = () => getRoleKey() === 'admin';
+    const canSeeFinance = () => ['admin', 'muhasebe'].includes(getRoleKey());
+    const canSeeAcademic = () => ['admin', 'ogretmen'].includes(getRoleKey());
+    function getAllowedNavItems() { const role = getRoleKey(); return ALL_NAV_ITEMS.filter(n => n.roles.includes(role)); }
+
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function normalizePhone(raw) { const d = String(raw || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('90')) return d; if (d.startsWith('0')) return '9' + d; return '90' + d; }
+    function formatTRY(val) { const n = Number.isFinite(Number(val)) ? Number(val) : 0; return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n)} TL`; }
     function formatNum(val) { return Number(Number(val || 0).toFixed(2)); }
     function formatDeltaBadge(delta) {
       if (delta === null || delta === undefined || Number.isNaN(delta)) return '';
@@ -665,73 +668,65 @@
       return `<span class="text-slate-400 font-semibold">(0)</span>`;
     }
     function getClassStorageKey() { return `etutpro_classes_${state.profile?.institution_id || 'default'}`; }
-    function loadSavedClasses() {
-      try {
-        const raw = localStorage.getItem(getClassStorageKey());
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) state.classes = parsed;
-      } catch (_e) {}
-    }
+    function loadSavedClasses() { try { const p = JSON.parse(localStorage.getItem(getClassStorageKey()) || 'null'); if (Array.isArray(p) && p.length) state.classes = p; } catch (_e) {} }
     function saveClassesToStorage() { try { localStorage.setItem(getClassStorageKey(), JSON.stringify(state.classes)); } catch (_e) {} }
-    function getClassById(classId) { return state.classes.find(c => String(c.id) === String(classId)) || null; }
-    function getClassDisplayName(classId) { return getClassById(classId)?.name || classId || 'Sınıfsız'; }
+    function getClassById(id) { return state.classes.find(c => String(c.id) === String(id)) || null; }
+    function getClassDisplayName(id) { return getClassById(id)?.name || id || 'Sınıfsız'; }
     function ensureValidSelectedClass() {
       if (!state.classes.length) { state.attendanceDraft.selectedClassId = ''; return; }
       if (!getClassById(state.attendanceDraft.selectedClassId)) state.attendanceDraft.selectedClassId = state.classes[0].id;
       if (state.studentClassFilter !== 'ALL' && !getClassById(state.studentClassFilter)) state.studentClassFilter = 'ALL';
       if (state.paymentClassFilter !== 'ALL' && !getClassById(state.paymentClassFilter)) state.paymentClassFilter = 'ALL';
     }
-    function getPaidAmount(payment) {
-      if (payment.status === 'paid') return Number(payment.amount || 0);
-      return Math.min(Number(payment.amount || 0), Number(payment.paid_amount || 0));
+    function getPaidAmount(p) { return p.status === 'paid' ? Number(p.amount || 0) : Math.min(Number(p.amount || 0), Number(p.paid_amount || 0)); }
+    function getRemainingAmount(p) { return Math.max(0, Number(p.amount || 0) - getPaidAmount(p)); }
+    function effectivePaymentStatus(p) {
+      if (p.status === 'paid' || getRemainingAmount(p) <= 0) return 'paid';
+      if (getPaidAmount(p) > 0) return 'partial';
+      if (p.status === 'overdue') return 'overdue';
+      return p.due_date && p.due_date < todayStr ? 'overdue' : 'pending';
     }
-    function getRemainingAmount(payment) {
-      return Math.max(0, Number(payment.amount || 0) - getPaidAmount(payment));
-    }
-    function effectivePaymentStatus(payment) {
-      if (payment.status === 'paid' || getRemainingAmount(payment) <= 0) return 'paid';
-      if (getPaidAmount(payment) > 0) return 'partial';
-      if (payment.status === 'overdue') return 'overdue';
-      return payment.due_date && payment.due_date < todayStr ? 'overdue' : 'pending';
-    }
-    function getExamsForStudent(studentId) { return state.examResults.filter(e => String(e.student_id) === String(studentId)); }
-    function getLatestExamForStudent(studentId) { return getExamsForStudent(studentId)[0] || null; }
+    function getExamsForStudent(id) { return state.examResults.filter(e => String(e.student_id) === String(id)); }
+    function getLatestExamForStudent(id) { return getExamsForStudent(id)[0] || null; }
     function showToast(text, type = 'success') {
-      const container = document.getElementById('toast-container');
+      const c = document.getElementById('toast-container');
       const el = document.createElement('div');
       el.className = `${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold`;
-      el.textContent = text;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      el.textContent = text; c.appendChild(el); setTimeout(() => el.remove(), 3200);
     }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); lucide.createIcons(); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function buildWhatsAppUrl(phone, message) { return `https://wa.me/${normalizePhone(phone)}?text=${encodeURIComponent(message)}`; }
-    function buildAbsenceMessage(student, dateStr) {
-      const inst = state.institution?.name || 'EtütPro';
-      return `Sayın ${student.parentName || 'Velimiz'}, öğrencimiz ${student.name} ${dateStr} tarihinde derse katılmamıştır. Bilgi için kurumumuzla iletişime geçebilirsiniz. — ${inst}`;
+    function buildWhatsAppUrl(phone, msg) { return `https://wa.me/${normalizePhone(phone)}?text=${encodeURIComponent(msg)}`; }
+    function buildAbsenceMessage(s, d) { return `Sayın ${s.parentName || 'Velimiz'}, öğrencimiz ${s.name} ${d} tarihinde derse katılmamıştır. — ${state.institution?.name || 'EtütPro'}`; }
+    function buildPaymentReminderMessage(s, p) { return `Sayın ${s.parentName || 'Velimiz'}, ${s.name} için "${p.title}" (kalan: ${formatTRY(getRemainingAmount(p))}, son tarih: ${p.due_date}) hatırlatması. — ${state.institution?.name || 'EtütPro'}`; }
+
+    function openProfileModal() {
+      if (!state.session) return;
+      document.getElementById('profile-full-name').value = state.profile?.full_name || '';
+      document.getElementById('profile-role-text').textContent = state.profile?.role || getRoleKey();
+      document.getElementById('profile-inst-text').textContent = state.institution?.name || '-';
+      openModal('modal-profile');
     }
-    function buildPaymentReminderMessage(student, payment) {
-      const inst = state.institution?.name || 'EtütPro';
-      return `Sayın ${student.parentName || 'Velimiz'}, ${student.name} için "${payment.title}" (kalan: ${formatTRY(getRemainingAmount(payment))}, son tarih: ${payment.due_date}) ödemesinin hatırlatmasını paylaşmak isteriz. — ${inst}`;
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('profile-full-name').value.trim();
+      if (!fullName) return;
+      const { error } = await sb.from('profiles').update({ full_name: fullName }).eq('id', state.session.user.id);
+      if (error) return showToast('Profil güncellenemedi: ' + error.message, 'error');
+      state.profile.full_name = fullName;
+      document.getElementById('user-email-label').textContent = fullName;
+      document.getElementById('user-initials').textContent = fullName.slice(0, 2).toUpperCase();
+      closeModal('modal-profile'); showToast('Profil güncellendi.');
     }
 
     async function handleLogin(e) {
       e.preventDefault();
-      const errEl = document.getElementById('login-error');
-      const btn = document.getElementById('login-btn');
+      const errEl = document.getElementById('login-error'), btn = document.getElementById('login-btn');
       errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Giriş yapılıyor...';
       try {
-        const email = document.getElementById('login-email').value.trim();
-        const password = document.getElementById('login-password').value;
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error || !data?.session) {
-          errEl.textContent = 'Auth hatası: ' + (error?.message || 'Oturum oluşmadı.');
-          errEl.classList.remove('hidden'); return;
-        }
-        state.session = data.session;
-        document.getElementById('auth-screen').classList.add('hidden');
+        const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-password').value });
+        if (error || !data?.session) { errEl.textContent = 'Giriş hatası: ' + (error?.message || 'Oturum oluşmadı.'); errEl.classList.remove('hidden'); return; }
+        state.session = data.session; document.getElementById('auth-screen').classList.add('hidden');
         await loadUserContextAndData();
       } finally { btn.disabled = false; btn.textContent = 'Giriş Yap'; }
     }
@@ -746,135 +741,107 @@
     async function loadUserContextAndData() {
       const userId = state.session.user.id;
       const { data: profile, error: profErr } = await sb.from('profiles').select('id, full_name, role, institution_id').eq('id', userId).maybeSingle();
-      if (profErr || !profile?.institution_id) { showToast('Profil veya kurum eşleşmesi bulunamadı.', 'error'); return; }
+      if (profErr || !profile?.institution_id) { showToast('Profil veya kurum eşleşmesi bulunamadı. Yöneticinizle görüşün.', 'error'); return; }
       state.profile = profile;
       loadSavedClasses();
       const { data: inst, error: instErr } = await sb.from('institutions').select('id, name').eq('id', profile.institution_id).maybeSingle();
       if (instErr) console.warn('institutions okunamadı:', instErr.message);
       state.institution = inst || { id: profile.institution_id, name: 'EtütPro Kurum' };
-      const instName = state.institution.name;
-      document.getElementById('sidebar-inst-name').textContent = instName;
-      document.getElementById('mobile-inst-name').textContent = instName;
-      document.getElementById('user-email-label').textContent = profile.full_name || state.session.user.email;
-      document.getElementById('user-role-label').textContent = profile.role || 'Kurum Kullanıcısı';
-      document.getElementById('user-initials').textContent = (profile.full_name || state.session.user.email || 'KP').slice(0, 2).toUpperCase();
+
+      const displayName = profile.full_name || state.session.user.email;
+      document.getElementById('sidebar-inst-name').textContent = state.institution.name;
+      document.getElementById('mobile-inst-name').textContent = state.institution.name;
+      document.getElementById('user-email-label').textContent = displayName;
+      document.getElementById('user-role-label').textContent = `${profile.role || 'Kullanıcı'} • Profili Gör`;
+      document.getElementById('user-initials').textContent = displayName.slice(0, 2).toUpperCase();
+      document.getElementById('mobile-classes-btn').classList.toggle('hidden', !canManageClasses());
+      document.getElementById('mobile-student-btn').classList.toggle('hidden', !canSeeAcademic());
 
       const allowed = getAllowedNavItems();
       if (!allowed.some(n => n.id === state.activeView)) state.activeView = allowed[0]?.id || 'dashboard';
 
-      await Promise.all([fetchStudents(), fetchAttendanceToday(), fetchAttendanceHistory(), fetchPayments(), fetchExpenses(), fetchExamResults()]);
+      const tasks = [];
+      if (canSeeAcademic()) tasks.push(fetchStudents(), fetchAttendanceToday(), fetchAttendanceHistory(), fetchExamResults());
+      if (canSeeFinance()) {
+        if (!canSeeAcademic()) tasks.push(fetchStudents());
+        tasks.push(fetchPayments(), fetchExpenses());
+      }
+      await Promise.all(tasks);
       ensureValidSelectedClass();
-      await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
+      if (canSeeAcademic()) await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       render();
     }
 
     async function fetchStudents() {
       const { data, error } = await sb.from('students').select('id, institution_id, full_name, class_name, parent_name, parent_phone, status').order('created_at', { ascending: false });
-      if (error) { showToast('Öğrenciler yüklenemedi: ' + error.message, 'error'); return; }
-      state.students = (data || []).map(r => ({
-        id: r.id, name: r.full_name, classId: r.class_name || state.classes[0]?.id || '8A',
-        parentName: r.parent_name || '', phone: r.parent_phone || '', status: r.status || 'active',
-      }));
-      const knownIds = new Set(state.classes.map(c => String(c.id)));
+      if (error) return showToast('Öğrenciler yüklenemedi: ' + error.message, 'error');
+      state.students = (data || []).map(r => ({ id: r.id, name: r.full_name, classId: r.class_name || state.classes[0]?.id || '8A', parentName: r.parent_name || '', phone: r.parent_phone || '', status: r.status || 'active' }));
+      const known = new Set(state.classes.map(c => String(c.id)));
       let added = false;
-      state.students.forEach(s => {
-        if (s.classId && !knownIds.has(String(s.classId))) {
-          state.classes.push({ id: s.classId, name: s.classId, schedule: 'Saat belirtilmedi' });
-          knownIds.add(String(s.classId)); added = true;
-        }
-      });
+      state.students.forEach(s => { if (s.classId && !known.has(String(s.classId))) { state.classes.push({ id: s.classId, name: s.classId, schedule: 'Saat belirtilmedi' }); known.add(String(s.classId)); added = true; } });
       if (added) saveClassesToStorage();
     }
-    async function fetchAttendanceHistory() {
-      const { data, error } = await sb.from('attendance').select('student_id, session_date, status, note').order('session_date', { ascending: false }).limit(3000);
-      state.attendanceHistory = error ? [] : (data || []);
-    }
-    async function fetchExamResults() {
-      const { data, error } = await sb.from('exam_results').select('id, student_id, exam_name, exam_date, subjects_net, total_net').order('exam_date', { ascending: false }).order('created_at', { ascending: false });
-      state.examResults = error ? [] : (data || []);
-    }
-    async function fetchPayments() {
-      const { data, error } = await sb.from('payments').select('id, institution_id, student_id, title, amount, paid_amount, due_date, paid_at, status, payment_method, receipt_no, note').order('due_date', { ascending: false });
-      state.payments = error ? [] : (data || []);
-    }
-    async function fetchExpenses() {
-      const { data, error } = await sb.from('expenses').select('id, institution_id, title, category, amount, expense_date, note').order('expense_date', { ascending: false });
-      state.expenses = error ? [] : (data || []);
-    }
-    async function fetchAttendanceByDate(dateStr) {
-      const { data, error } = await sb.from('attendance').select('id, student_id, session_date, status, note').eq('session_date', dateStr);
-      return error ? [] : (data || []);
-    }
-    async function fetchAttendanceToday() {
-      const rows = await fetchAttendanceByDate(todayStr);
-      state.attendanceToday = rows;
-      if (state.attendanceDraft.date === todayStr) state.attendanceSelectedDateRows = rows;
-    }
+    async function fetchAttendanceHistory() { const { data } = await sb.from('attendance').select('student_id, session_date, status, note').order('session_date', { ascending: false }).limit(3000); state.attendanceHistory = data || []; }
+    async function fetchExamResults() { const { data } = await sb.from('exam_results').select('id, student_id, exam_name, exam_date, subjects_net, total_net').order('exam_date', { ascending: false }).order('created_at', { ascending: false }); state.examResults = data || []; }
+    async function fetchPayments() { const { data } = await sb.from('payments').select('id, institution_id, student_id, title, amount, paid_amount, due_date, paid_at, status, payment_method, receipt_no, note').order('due_date', { ascending: false }); state.payments = data || []; }
+    async function fetchExpenses() { const { data } = await sb.from('expenses').select('id, institution_id, title, category, amount, expense_date, note').order('expense_date', { ascending: false }); state.expenses = data || []; }
+    async function fetchAttendanceByDate(d) { const { data } = await sb.from('attendance').select('id, student_id, session_date, status, note').eq('session_date', d); return data || []; }
+    async function fetchAttendanceToday() { const rows = await fetchAttendanceByDate(todayStr); state.attendanceToday = rows; if (state.attendanceDraft.date === todayStr) state.attendanceSelectedDateRows = rows; }
 
-    function openClassesModal() { renderClassesManager(); openModal('modal-classes'); }
+    function openClassesModal() { if (!canManageClasses()) return showToast('Sınıf yönetimi yalnızca müdür yetkisindedir.', 'error'); renderClassesManager(); openModal('modal-classes'); }
     function renderClassesManager() {
-      const listEl = document.getElementById('classes-manager-list');
-      listEl.innerHTML = state.classes.length === 0
-        ? `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Henüz sınıf yok.</div>`
-        : state.classes.map(c => {
-            const count = state.students.filter(s => String(s.classId) === String(c.id)).length;
-            return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center gap-2.5"><div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="text" id="cls-name-${escapeHtml(c.id)}" value="${escapeHtml(c.name)}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold" /><input type="text" id="cls-sched-${escapeHtml(c.id)}" value="${escapeHtml(c.schedule || '')}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs" /></div><div class="flex items-center justify-between sm:justify-end gap-2 shrink-0"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${count} öğrenci</span><button type="button" onclick="handleUpdateClass('${c.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Kaydet</button><button type="button" onclick="handleDeleteClass('${c.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold">Sil</button></div></div>`;
-          }).join('');
-      const assignEl = document.getElementById('class-student-assignment-list');
-      assignEl.innerHTML = state.students.map(s => `<div class="px-3.5 py-2.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</p><p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.parentName)}</p></div><select onchange="handleAssignStudentClass('${s.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold">${state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(s.classId) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select></div>`).join('');
+      document.getElementById('classes-manager-list').innerHTML = state.classes.map(c => {
+        const count = state.students.filter(s => String(s.classId) === String(c.id)).length;
+        return `<div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center gap-2.5"><div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="text" id="cls-name-${escapeHtml(c.id)}" value="${escapeHtml(c.name)}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold" /><input type="text" id="cls-sched-${escapeHtml(c.id)}" value="${escapeHtml(c.schedule || '')}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs" /></div><div class="flex items-center gap-2 shrink-0"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">${count} öğrenci</span><button type="button" onclick="handleUpdateClass('${c.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Kaydet</button><button type="button" onclick="handleDeleteClass('${c.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold">Sil</button></div></div>`;
+      }).join('');
+      document.getElementById('class-student-assignment-list').innerHTML = state.students.map(s => `<div class="px-3.5 py-2.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</p><p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.parentName)}</p></div><select onchange="handleAssignStudentClass('${s.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold">${state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(s.classId) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select></div>`).join('');
     }
     function handleAddClass(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-class-name').value.trim();
-      const schedule = document.getElementById('new-class-schedule').value.trim() || 'Saat belirtilmedi';
-      if (!name) return;
+      e.preventDefault(); if (!canManageClasses()) return;
+      const name = document.getElementById('new-class-name').value.trim(), schedule = document.getElementById('new-class-schedule').value.trim() || 'Saat belirtilmedi';
       const baseId = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'CLS';
-      let id = baseId, counter = 2;
-      while (state.classes.some(c => String(c.id).toUpperCase() === id.toUpperCase())) id = `${baseId}${counter++}`;
+      let id = baseId, counter = 2; while (state.classes.some(c => String(c.id).toUpperCase() === id.toUpperCase())) id = `${baseId}${counter++}`;
       state.classes.push({ id, name, schedule }); saveClassesToStorage();
       document.getElementById('new-class-name').value = ''; document.getElementById('new-class-schedule').value = '';
       renderClassesManager(); render(); showToast(`"${name}" sınıfı eklendi.`);
     }
-    async function handleUpdateClass(classId) {
-      const cls = getClassById(classId); if (!cls) return;
-      const newName = document.getElementById(`cls-name-${classId}`)?.value.trim();
-      const newSched = document.getElementById(`cls-sched-${classId}`)?.value.trim() || 'Saat belirtilmedi';
-      if (!newName) return showToast('Sınıf adı boş olamaz.', 'error');
-      cls.name = newName; cls.schedule = newSched; saveClassesToStorage();
-      renderClassesManager(); render(); showToast(`"${newName}" sınıfı güncellendi.`);
+    function handleUpdateClass(id) {
+      if (!canManageClasses()) return; const cls = getClassById(id); if (!cls) return;
+      cls.name = document.getElementById(`cls-name-${id}`).value.trim() || cls.name;
+      cls.schedule = document.getElementById(`cls-sched-${id}`).value.trim() || 'Saat belirtilmedi';
+      saveClassesToStorage(); renderClassesManager(); render(); showToast('Sınıf güncellendi.');
     }
-    async function handleDeleteClass(classId) {
-      const cls = getClassById(classId); if (!cls) return;
-      const affected = state.students.filter(s => String(s.classId) === String(classId));
-      const otherClasses = state.classes.filter(c => String(c.id) !== String(classId));
-      if (affected.length > 0) {
-        if (!otherClasses.length) return showToast('İçinde öğrenci varken son sınıf silinemez.', 'error');
-        if (!confirm(`"${cls.name}" sınıfında ${affected.length} öğrenci var. "${otherClasses[0].name}" sınıfına taşınıp silinsin mi?`)) return;
-        const { error } = await sb.from('students').update({ class_name: otherClasses[0].id }).in('id', affected.map(a => a.id));
-        if (error) return showToast('Öğrenciler taşınamadı: ' + error.message, 'error');
-        affected.forEach(s => { s.classId = otherClasses[0].id; });
-      } else if (!confirm(`"${cls.name}" sınıfını silmek istediğine emin misin?`)) return;
-      state.classes = otherClasses; saveClassesToStorage(); ensureValidSelectedClass();
+    async function handleDeleteClass(id) {
+      if (!canDelete()) return showToast('Sınıf silme yetkiniz yok.', 'error');
+      const cls = getClassById(id); if (!cls) return;
+      const affected = state.students.filter(s => String(s.classId) === String(id));
+      const others = state.classes.filter(c => String(c.id) !== String(id));
+      if (affected.length) {
+        if (!others.length) return showToast('Son sınıf silinemez.', 'error');
+        if (!confirm(`"${cls.name}" sınıfındaki ${affected.length} öğrenci "${others[0].name}" sınıfına taşınıp silinsin mi?`)) return;
+        const { error } = await sb.from('students').update({ class_name: others[0].id }).in('id', affected.map(a => a.id));
+        if (error) return showToast(error.message, 'error');
+        affected.forEach(s => { s.classId = others[0].id; });
+      } else if (!confirm(`"${cls.name}" silinsin mi?`)) return;
+      state.classes = others; saveClassesToStorage(); ensureValidSelectedClass();
       await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
-      renderClassesManager(); render(); showToast(`"${cls.name}" sınıfı silindi.`);
+      renderClassesManager(); render(); showToast('Sınıf silindi.');
     }
     async function handleAssignStudentClass(studentId, newClassId) {
       const s = state.students.find(st => String(st.id) === String(studentId)); if (!s) return;
       const { error } = await sb.from('students').update({ class_name: newClassId }).eq('id', studentId);
-      if (error) return showToast('Sınıf bağlanamadı: ' + error.message, 'error');
-      s.classId = newClassId;
-      await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
+      if (error) return showToast(error.message, 'error');
+      s.classId = newClassId; await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       renderClassesManager(); render(); showToast(`${s.name} -> ${getClassDisplayName(newClassId)}`);
     }
 
     function renderNav() {
       const items = getAllowedNavItems();
-      document.getElementById('desktop-nav').innerHTML = items.map(item => `<button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${state.activeView === item.id ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'}"><i data-lucide="${item.icon}" class="w-4 h-4"></i><span>${item.label}</span></button>`).join('');
-      document.getElementById('mobile-nav').innerHTML = `<div class="grid grid-cols-${items.length} gap-1">` + items.map(item => `<button onclick="navigate('${item.id}')" class="flex flex-col items-center py-1.5 rounded-xl ${state.activeView === item.id ? 'text-indigo-600 bg-indigo-50/70' : 'text-slate-500'}"><i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i><span class="text-[11px] font-semibold">${item.shortLabel}</span></button>`).join('') + `</div>`;
+      document.getElementById('desktop-nav').innerHTML = items.map(i => `<button onclick="navigate('${i.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${state.activeView === i.id ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'}"><i data-lucide="${i.icon}" class="w-4 h-4"></i><span>${i.label}</span></button>`).join('');
+      document.getElementById('mobile-nav').innerHTML = `<div class="grid grid-cols-${items.length} gap-1">` + items.map(i => `<button onclick="navigate('${i.id}')" class="flex flex-col items-center py-1.5 rounded-xl ${state.activeView === i.id ? 'text-indigo-600 bg-indigo-50/70' : 'text-slate-500'}"><i data-lucide="${i.icon}" class="w-5 h-5 mb-0.5"></i><span class="text-[11px] font-semibold">${i.shortLabel}</span></button>`).join('') + `</div>`;
     }
     async function navigate(viewId) {
-      const allowed = getAllowedNavItems();
-      if (!allowed.some(n => n.id === viewId)) return showToast('Bu ekran için yetkiniz bulunmuyor.', 'error');
+      if (!getAllowedNavItems().some(n => n.id === viewId)) return showToast('Bu ekran için yetkiniz bulunmuyor.', 'error');
       state.activeView = viewId; ensureValidSelectedClass();
       if (viewId === 'attendance') await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       render();
@@ -894,27 +861,25 @@
       const activeStudents = state.students.filter(s => (s.status || 'active') === 'active');
       const absences = state.attendanceToday.filter(a => a.status === 'absent');
       const monthPrefix = todayStr.slice(0, 7);
-      const collectedMonth = state.payments.filter(p => (p.paid_at || p.due_date || '').startsWith(monthPrefix)).reduce((acc, p) => acc + getPaidAmount(p), 0);
-      const expenseMonth = state.expenses.filter(e => (e.expense_date || '').startsWith(monthPrefix)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const collectedMonth = state.payments.filter(p => (p.paid_at || p.due_date || '').startsWith(monthPrefix)).reduce((a, p) => a + getPaidAmount(p), 0);
+      const expenseMonth = state.expenses.filter(e => (e.expense_date || '').startsWith(monthPrefix)).reduce((a, e) => a + Number(e.amount || 0), 0);
       const netCashMonth = collectedMonth - expenseMonth;
       const overduePayments = state.payments.filter(p => effectivePaymentStatus(p) === 'overdue');
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-          <div><h2 class="text-2xl font-bold text-slate-900">Panel Özeti</h2><p class="text-sm text-slate-500">Kurum: ${escapeHtml(state.institution?.name || '-')} • Rol: <b>${escapeHtml(role)}</b> • ${todayStr}</p></div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Panel Özeti</h2><p class="text-sm text-slate-500">${escapeHtml(state.institution?.name || '-')} • Rol: <b>${escapeHtml(role)}</b> • ${todayStr}</p></div>
           <div class="flex flex-wrap items-center gap-2">
-            ${role !== 'muhasebe' ? `<button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">+ Yeni Öğrenci</button>` : ''}
+            ${canSeeAcademic() ? `<button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">+ Yeni Öğrenci</button>` : ''}
           </div>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Aktif Öğrenci</p><p class="text-3xl font-extrabold text-slate-900 mt-1">${activeStudents.length}</p></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bugünkü Devamsızlık</p><p class="text-3xl font-extrabold text-rose-600 mt-1">${absences.length}</p></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bu Ay Tahsilat</p><p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatTRY(collectedMonth)}</p></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bu Ay Net Kasa</p><p class="text-2xl font-extrabold ${netCashMonth >= 0 ? 'text-indigo-700' : 'text-rose-600'} mt-1">${formatTRY(netCashMonth)}</p></div>
+        <div class="grid grid-cols-2 lg:grid-cols-${canSeeFinance() ? '4' : '2'} gap-3.5 mb-6">
+          ${canSeeAcademic() ? `<div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Aktif Öğrenci</p><p class="text-3xl font-extrabold text-slate-900 mt-1">${activeStudents.length}</p></div><div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bugünkü Devamsızlık</p><p class="text-3xl font-extrabold text-rose-600 mt-1">${absences.length}</p></div>` : ''}
+          ${canSeeFinance() ? `<div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bu Ay Tahsilat</p><p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatTRY(collectedMonth)}</p></div><div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bu Ay Net Kasa</p><p class="text-2xl font-extrabold ${netCashMonth >= 0 ? 'text-indigo-700' : 'text-rose-600'} mt-1">${formatTRY(netCashMonth)}</p></div>` : ''}
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-900 text-sm">Bugün Gelmeyen Öğrenciler</h3>${role !== 'muhasebe' ? `<button onclick="navigate('attendance')" class="text-xs font-semibold text-indigo-600 hover:underline">Yoklamaya Git</button>` : ''}</div><div class="divide-y divide-slate-100">${absences.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Bugün kayıtlı devamsız yok.</div>` : absences.map(a => { const s = state.students.find(st => String(st.id) === String(a.student_id)); if (!s) return ''; return `<div class="px-5 py-3.5 flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} <span class="text-xs text-indigo-600">${escapeHtml(getClassDisplayName(s.classId))}</span></p><p class="text-xs text-slate-500">Veli: ${escapeHtml(s.parentName)}</p></div><a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, todayStr))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a></div>`; }).join('')}</div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-900 text-sm">Geciken Ödemeler (${overduePayments.length})</h3>${role !== 'ogretmen' ? `<button onclick="navigate('payments')" class="text-xs font-semibold text-indigo-600 hover:underline">Kasaya Git</button>` : ''}</div><div class="divide-y divide-slate-100">${overduePayments.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Geciken aidat kaydı yok.</div>` : overduePayments.slice(0, 5).map(p => { const s = state.students.find(st => String(st.id) === String(p.student_id)); if (!s) return ''; return `<div class="px-5 py-3.5 flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} • Kalan ${formatTRY(getRemainingAmount(p))}</p><p class="text-xs text-rose-600">${escapeHtml(p.title)} • Son: ${escapeHtml(p.due_date)}</p></div><a href="${buildWhatsAppUrl(s.phone, buildPaymentReminderMessage(s, p))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Hatırlat</a></div>`; }).join('')}</div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-${canSeeAcademic() && canSeeFinance() ? '2' : '1'} gap-5">
+          ${canSeeAcademic() ? `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-900 text-sm">Bugün Gelmeyen Öğrenciler</h3><button onclick="navigate('attendance')" class="text-xs font-semibold text-indigo-600 hover:underline">Yoklamaya Git</button></div><div class="divide-y divide-slate-100">${absences.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Bugün kayıtlı devamsız yok.</div>` : absences.map(a => { const s = state.students.find(st => String(st.id) === String(a.student_id)); if (!s) return ''; return `<div class="px-5 py-3.5 flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} <span class="text-xs text-indigo-600">${escapeHtml(getClassDisplayName(s.classId))}</span></p><p class="text-xs text-slate-500">Veli: ${escapeHtml(s.parentName)}</p></div><a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, todayStr))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a></div>`; }).join('')}</div></div>` : ''}
+          ${canSeeFinance() ? `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-900 text-sm">Geciken Ödemeler (${overduePayments.length})</h3><button onclick="navigate('payments')" class="text-xs font-semibold text-indigo-600 hover:underline">Kasaya Git</button></div><div class="divide-y divide-slate-100">${overduePayments.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Geciken aidat kaydı yok.</div>` : overduePayments.slice(0, 5).map(p => { const s = state.students.find(st => String(st.id) === String(p.student_id)); if (!s) return ''; return `<div class="px-5 py-3.5 flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} • Kalan ${formatTRY(getRemainingAmount(p))}</p><p class="text-xs text-rose-600">${escapeHtml(p.title)} • Son: ${escapeHtml(p.due_date)}</p></div><a href="${buildWhatsAppUrl(s.phone, buildPaymentReminderMessage(s, p))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Hatırlat</a></div>`; }).join('')}</div></div>` : ''}
         </div>`;
     }
 
@@ -931,45 +896,34 @@
       });
       state.attendanceDraft.records = records;
     }
-    async function onAttendanceDateChange(dateStr) { await initAttendanceDraft(state.attendanceDraft.selectedClassId, dateStr); render(); }
-    async function onAttendanceClassChange(classId) { await initAttendanceDraft(classId, state.attendanceDraft.date); render(); }
-    function cycleStudentStatus(id) { const rec = state.attendanceDraft.records[id]; if (!rec) return; rec.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(rec.status) + 1) % STATUS_CYCLE.length]; render(); }
-    function setStudentNote(id, value) { if (!state.attendanceDraft.records[id]) state.attendanceDraft.records[id] = { status: 'present', note: '' }; state.attendanceDraft.records[id].note = value; }
+    async function onAttendanceDateChange(d) { await initAttendanceDraft(state.attendanceDraft.selectedClassId, d); render(); }
+    async function onAttendanceClassChange(id) { await initAttendanceDraft(id, state.attendanceDraft.date); render(); }
+    function cycleStudentStatus(id) { const r = state.attendanceDraft.records[id]; if (!r) return; r.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(r.status) + 1) % STATUS_CYCLE.length]; render(); }
+    function setStudentNote(id, v) { if (!state.attendanceDraft.records[id]) state.attendanceDraft.records[id] = { status: 'present', note: '' }; state.attendanceDraft.records[id].note = v; }
     function markAllPresent() {
-      const classId = state.attendanceDraft.selectedClassId;
-      const list = state.students.filter(s => String(s.classId) === String(classId) && (s.status || 'active') === 'active');
-      list.forEach(s => { state.attendanceDraft.records[s.id] = { status: 'present', note: state.attendanceDraft.records[s.id]?.note || '' }; });
+      state.students.filter(s => String(s.classId) === String(state.attendanceDraft.selectedClassId) && (s.status || 'active') === 'active').forEach(s => { state.attendanceDraft.records[s.id] = { status: 'present', note: state.attendanceDraft.records[s.id]?.note || '' }; });
       render(); showToast('Tüm aktif öğrenciler "Geldi" yapıldı.');
     }
-    function copyAbsenceSummaryText() {
-      if (!state.lastAbsenceSummaryText) return;
-      navigator.clipboard?.writeText(state.lastAbsenceSummaryText);
-      showToast('Devamsızlık özeti panoya kopyalandı.');
-    }
+    function copyAbsenceSummaryText() { if (!state.lastAbsenceSummaryText) return; navigator.clipboard?.writeText(state.lastAbsenceSummaryText); showToast('Devamsızlık özeti kopyalandı.'); }
     function exportMonthlyAttendanceCsv() {
-      const monthPrefix = state.attendanceDraft.date.slice(0, 7);
+      const m = state.attendanceDraft.date.slice(0, 7);
       const rows = [['Öğrenci', 'Sınıf', 'Dönem', 'Geldi', 'Gelmedi', 'Geç', 'İzinli', 'Devamsızlık %']];
       state.students.forEach(s => {
-        const list = state.attendanceHistory.filter(a => String(a.student_id) === String(s.id) && String(a.session_date || '').startsWith(monthPrefix));
-        const p = list.filter(x => x.status === 'present').length;
-        const a = list.filter(x => x.status === 'absent').length;
-        const l = list.filter(x => x.status === 'late').length;
-        const e = list.filter(x => x.status === 'excused').length;
-        const total = list.length || 1;
-        rows.push([s.name, getClassDisplayName(s.classId), monthPrefix, p, a, l, e, ((a / total) * 100).toFixed(1).replace('.', ',')]);
+        const list = state.attendanceHistory.filter(a => String(a.student_id) === String(s.id) && String(a.session_date || '').startsWith(m));
+        const p = list.filter(x => x.status === 'present').length, a = list.filter(x => x.status === 'absent').length, l = list.filter(x => x.status === 'late').length, e = list.filter(x => x.status === 'excused').length;
+        rows.push([s.name, getClassDisplayName(s.classId), m, p, a, l, e, ((a / (list.length || 1)) * 100).toFixed(1).replace('.', ',')]);
       });
-      downloadCsvFile(`etutpro-devamsizlik-${monthPrefix}.csv`, rows);
-      showToast('Aylık devamsızlık CSV raporu indirildi.');
+      downloadCsvFile(`etutpro-devamsizlik-${m}.csv`, rows); showToast('Aylık devamsızlık CSV indirildi.');
     }
     async function saveAttendance() {
       if (state.savingAttendance) return;
-      const classId = state.attendanceDraft.selectedClassId; const date = state.attendanceDraft.date;
-      const rows = Object.entries(state.attendanceDraft.records).map(([studentId, rec]) => ({ institution_id: state.profile?.institution_id, student_id: studentId, session_date: date, status: rec.status, note: (rec.note || '').trim() || null }));
+      const classId = state.attendanceDraft.selectedClassId, date = state.attendanceDraft.date;
+      const rows = Object.entries(state.attendanceDraft.records).map(([studentId, rec]) => ({ institution_id: state.profile.institution_id, student_id: studentId, session_date: date, status: rec.status, note: (rec.note || '').trim() || null }));
       if (!rows.length) return showToast('Bu sınıfta aktif öğrenci yok.', 'error');
       state.savingAttendance = true; render();
       try {
         const { error } = await sb.from('attendance').upsert(rows, { onConflict: 'student_id,session_date' });
-        if (error) return showToast('Yoklama kaydedilemedi: ' + error.message, 'error');
+        if (error) return showToast(error.message, 'error');
         await Promise.all([fetchAttendanceToday(), fetchAttendanceHistory()]);
         const absentList = rows.filter(r => r.status === 'absent').map(r => ({ student: state.students.find(s => String(s.id) === String(r.student_id)), note: r.note })).filter(x => x.student);
         state.lastAbsenceSummaryText = absentList.map(x => `${x.student.name} (${x.student.phone})`).join('\n');
@@ -981,7 +935,7 @@
 
     function renderAttendance() {
       ensureValidSelectedClass();
-      const classId = state.attendanceDraft.selectedClassId; const activeCls = getClassById(classId);
+      const classId = state.attendanceDraft.selectedClassId, activeCls = getClassById(classId);
       const list = state.students.filter(s => String(s.classId) === String(classId) && (s.status || 'active') === 'active');
       const counts = { present: 0, absent: 0, late: 0, excused: 0 };
       list.forEach(s => { const st = state.attendanceDraft.records[s.id]?.status || 'present'; counts[st] = (counts[st] || 0) + 1; });
@@ -990,7 +944,7 @@
           <div><h2 class="text-2xl font-bold text-slate-900">Yoklama</h2><p class="text-xs text-slate-500">${activeCls ? `${escapeHtml(activeCls.name)} • ${escapeHtml(activeCls.schedule)}` : 'Sınıf seçin'}</p></div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="exportMonthlyAttendanceCsv()" class="px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-50">Aylık CSV</button>
-            <button onclick="openClassesModal()" class="px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-50">Sınıflar</button>
+            ${canManageClasses() ? `<button onclick="openClassesModal()" class="px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-50">Sınıflar</button>` : ''}
             <button onclick="markAllPresent()" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">Tümünü Geldi Yap</button>
             <input type="date" value="${state.attendanceDraft.date}" onchange="onAttendanceDateChange(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm" />
           </div>
@@ -1002,28 +956,22 @@
     }
 
     function renderExamNetBadges(studentId) {
-      const exams = getExamsForStudent(studentId); const latest = exams[0]; const prev = exams[1];
+      const exams = getExamsForStudent(studentId), latest = exams[0], prev = exams[1];
       if (!latest) return `<span class="text-xs text-slate-400">Deneme kaydı yok</span>`;
       const subjects = latest.subjects_net && typeof latest.subjects_net === 'object' ? Object.entries(latest.subjects_net) : [];
-      const prevSubjects = prev?.subjects_net && typeof prev.subjects_net === 'object' ? prev.subjects_net : null;
-      const chips = subjects.map(([ders, net]) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(ders)}: <b>${formatNum(net)}</b> ${formatDeltaBadge(prevSubjects && prevSubjects[ders] !== undefined ? Number(net || 0) - Number(prevSubjects[ders] || 0) : null)}</span>`).join('');
-      const totalDelta = prev ? Number(latest.total_net || 0) - Number(prev.total_net || 0) : null;
-      return `<div class="space-y-1 cursor-pointer" onclick="openExamHistoryModal('${studentId}')"><div class="flex flex-wrap gap-1">${chips}</div><p class="text-[11px] text-slate-500">${escapeHtml(latest.exam_name)} • <b class="text-indigo-700">Toplam: ${formatNum(latest.total_net)} Net</b> ${formatDeltaBadge(totalDelta)}</p></div>`;
+      const prevSubj = prev?.subjects_net && typeof prev.subjects_net === 'object' ? prev.subjects_net : null;
+      return `<div class="space-y-1 cursor-pointer" onclick="openExamHistoryModal('${studentId}')"><div class="flex flex-wrap gap-1">${subjects.map(([d, n]) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(d)}: <b>${formatNum(n)}</b> ${formatDeltaBadge(prevSubj && prevSubj[d] !== undefined ? Number(n || 0) - Number(prevSubj[d] || 0) : null)}</span>`).join('')}</div><p class="text-[11px] text-slate-500">${escapeHtml(latest.exam_name)} • <b class="text-indigo-700">Toplam: ${formatNum(latest.total_net)} Net</b> ${formatDeltaBadge(prev ? Number(latest.total_net || 0) - Number(prev.total_net || 0) : null)}</p></div>`;
     }
 
     function renderStudents() {
       const q = state.studentSearch.toLocaleLowerCase('tr-TR');
-      const filtered = state.students.filter(s =>
-        (state.studentStatusFilter === 'ALL' || (s.status || 'active').toUpperCase() === state.studentStatusFilter) &&
-        (state.studentClassFilter === 'ALL' || String(s.classId) === String(state.studentClassFilter)) &&
-        (!q || s.name.toLocaleLowerCase('tr-TR').includes(q) || s.parentName.toLocaleLowerCase('tr-TR').includes(q) || String(s.phone || '').includes(q))
-      );
+      const filtered = state.students.filter(s => (state.studentStatusFilter === 'ALL' || (s.status || 'active').toUpperCase() === state.studentStatusFilter) && (state.studentClassFilter === 'ALL' || String(s.classId) === String(state.studentClassFilter)) && (!q || s.name.toLocaleLowerCase('tr-TR').includes(q) || s.parentName.toLocaleLowerCase('tr-TR').includes(q) || String(s.phone || '').includes(q)));
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div><h2 class="text-2xl font-bold text-slate-900">Öğrenciler (${filtered.length}/${state.students.length})</h2><p class="text-xs text-slate-500">CSV içe aktarma, arşiv/durum yönetimi, sınıf net karşılaştırması ve veli karnesi</p></div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Öğrenciler (${filtered.length}/${state.students.length})</h2><p class="text-xs text-slate-500">CSV içe aktarma, deneme netleri ve veli karnesi</p></div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openModal('modal-import-students')" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV İçe Aktar</button>
-            <button onclick="openClassesModal()" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">Sınıflar</button>
+            ${canManageClasses() ? `<button onclick="openClassesModal()" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">Sınıflar</button>` : ''}
             <button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Yeni Öğrenci</button>
           </div>
         </div>
@@ -1032,57 +980,31 @@
           <select onchange="state.studentClassFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="ALL">Tüm Sınıflar</option>${state.classes.map(c => `<option value="${c.id}" ${String(state.studentClassFilter) === String(c.id) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select>
           <select onchange="state.studentStatusFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">${[['ACTIVE', 'Aktif'], ['FROZEN', 'Donduruldu'], ['GRADUATED', 'Mezun'], ['ALL', 'Tümü']].map(([v, l]) => `<option value="${v}" ${state.studentStatusFilter === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[980px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Sınıf &amp; Durum</th><th class="px-5 py-3">Deneme Netleri</th><th class="px-5 py-3">Veli / Tel</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>` : filtered.map(s => { const stMeta = STUDENT_STATUS_META[s.status || 'active'] || STUDENT_STATUS_META.active; return `<tr class="hover:bg-slate-50/70 align-top"><td class="px-5 py-3.5 font-semibold text-slate-900"><button type="button" onclick="openExamHistoryModal('${s.id}')" class="hover:text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button></td><td class="px-5 py-3.5 whitespace-nowrap space-y-1"><span class="block text-xs font-bold text-indigo-700">${escapeHtml(getClassDisplayName(s.classId))}</span><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${stMeta.badge}">${stMeta.label}</span></td><td class="px-5 py-3.5">${renderExamNetBadges(s.id)}</td><td class="px-5 py-3.5 text-slate-600 whitespace-nowrap"><span class="block text-xs font-medium text-slate-800">${escapeHtml(s.parentName)}</span><span class="text-xs">${escapeHtml(s.phone)}</span></td><td class="px-5 py-3.5 whitespace-nowrap"><div class="flex items-center justify-end gap-1.5"><button onclick="openReportCard('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Karne</button><button onclick="openExamModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Net Gir</button><button onclick="openEditStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Düzenle</button><button onclick="handleDeleteStudent('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[980px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Sınıf &amp; Durum</th><th class="px-5 py-3">Deneme Netleri</th><th class="px-5 py-3">Veli / Tel</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>` : filtered.map(s => { const stMeta = STUDENT_STATUS_META[s.status || 'active'] || STUDENT_STATUS_META.active; return `<tr class="hover:bg-slate-50/70 align-top"><td class="px-5 py-3.5 font-semibold text-slate-900"><button type="button" onclick="openExamHistoryModal('${s.id}')" class="hover:text-indigo-700 hover:underline text-left">${escapeHtml(s.name)}</button></td><td class="px-5 py-3.5 whitespace-nowrap space-y-1"><span class="block text-xs font-bold text-indigo-700">${escapeHtml(getClassDisplayName(s.classId))}</span><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${stMeta.badge}">${stMeta.label}</span></td><td class="px-5 py-3.5">${renderExamNetBadges(s.id)}</td><td class="px-5 py-3.5 text-slate-600 whitespace-nowrap"><span class="block text-xs font-medium text-slate-800">${escapeHtml(s.parentName)}</span><span class="text-xs">${escapeHtml(s.phone)}</span></td><td class="px-5 py-3.5 whitespace-nowrap"><div class="flex items-center justify-end gap-1.5"><button onclick="openReportCard('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Karne</button><button onclick="openExamModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Net Gir</button><button onclick="openEditStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Düzenle</button>${canDelete() ? `<button onclick="handleDeleteStudent('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button>` : ''}</div></td></tr>`; }).join('')}</tbody></table></div>`;
     }
 
-    function previewStudentsCsvFile(input) {
-      const file = input.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { document.getElementById('students-csv-text').value = String(reader.result || ''); };
-      reader.readAsText(file, 'utf-8');
-    }
+    function previewStudentsCsvFile(input) { const f = input.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('students-csv-text').value = String(r.result || ''); }; r.readAsText(f, 'utf-8'); }
     async function handleImportStudentsCsv(e) {
       e.preventDefault();
-      const raw = document.getElementById('students-csv-text').value || '';
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const rows = [];
-      for (const line of lines) {
-        const sep = line.includes(';') ? ';' : ',';
-        const parts = line.split(sep).map(p => p.replace(/^"|"$/g, '').trim());
-        if (!parts[0] || parts[0].toLowerCase().includes('ad soyad')) continue;
-        rows.push({
-          institution_id: state.profile.institution_id,
-          full_name: parts[0],
-          class_name: parts[1] || state.classes[0]?.id || '8A',
-          parent_name: parts[2] || 'Veli',
-          parent_phone: normalizePhone(parts[3] || ''),
-          status: 'active',
-        });
-      }
-      if (!rows.length) return showToast('Aktarılacak geçerli satır bulunamadı.', 'error');
-      const btn = document.getElementById('import-students-btn'); btn.disabled = true;
-      try {
-        const { error } = await sb.from('students').insert(rows);
-        if (error) return showToast('CSV aktarılamadı: ' + error.message, 'error');
-        closeModal('modal-import-students'); document.getElementById('students-csv-text').value = '';
-        await fetchStudents(); render(); showToast(`${rows.length} öğrenci CSV ile eklendi.`);
-      } finally { btn.disabled = false; }
+      const lines = (document.getElementById('students-csv-text').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = lines.map(l => l.split(l.includes(';') ? ';' : ',').map(p => p.replace(/^"|"$/g, '').trim())).filter(p => p[0] && !p[0].toLowerCase().includes('ad soyad')).map(p => ({ institution_id: state.profile.institution_id, full_name: p[0], class_name: p[1] || state.classes[0]?.id || '8A', parent_name: p[2] || 'Veli', parent_phone: normalizePhone(p[3] || ''), status: 'active' }));
+      if (!rows.length) return showToast('Geçerli satır bulunamadı.', 'error');
+      const { error } = await sb.from('students').insert(rows);
+      if (error) return showToast(error.message, 'error');
+      closeModal('modal-import-students'); document.getElementById('students-csv-text').value = '';
+      await fetchStudents(); render(); showToast(`${rows.length} öğrenci eklendi.`);
     }
 
     function renderExamTrendSvg(examsDesc) {
       const series = [...examsDesc].reverse();
-      if (series.length < 2) return `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Gelişim çizgisi için en az 2 deneme kaydı gereklidir.</div>`;
-      const W = 600, H = 190, padL = 42, padR = 22, padT = 20, padB = 34;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const values = series.map(e => Number(e.total_net || 0));
-      const avg = values.reduce((a, b) => a + b, 0) / values.length;
+      if (series.length < 2) return `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">Gelişim çizgisi için en az 2 deneme gerekli.</div>`;
+      const W = 600, H = 190, padL = 42, padR = 22, padT = 20, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB;
+      const values = series.map(e => Number(e.total_net || 0)), avg = values.reduce((a, b) => a + b, 0) / values.length;
       const minV = Math.floor(Math.min(...values, avg) - 3), maxV = Math.ceil(Math.max(...values, avg) + 3);
       const xAt = i => padL + (series.length === 1 ? plotW / 2 : (i / (series.length - 1)) * plotW);
       const yAt = v => padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * plotH;
-      const points = series.map((e, i) => `${xAt(i).toFixed(1)},${yAt(Number(e.total_net || 0)).toFixed(1)}`);
-      return `<div class="p-4 rounded-2xl border border-slate-200 bg-white"><svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible"><line x1="${padL}" y1="${yAt(avg).toFixed(1)}" x2="${W - padR}" y2="${yAt(avg).toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" /><polyline fill="none" stroke="#4f46e5" stroke-width="2.5" points="${points.join(' ')}" />${series.map((e, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(Number(e.total_net || 0)).toFixed(1)}" r="4.5" fill="#4f46e5" /><text x="${xAt(i).toFixed(1)}" y="${yAt(Number(e.total_net || 0)) - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${formatNum(e.total_net)}</text><text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(String(e.exam_date || '').slice(5))}</text>`).join('')}</svg></div>`;
+      return `<div class="p-4 rounded-2xl border border-slate-200 bg-white"><svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible"><line x1="${padL}" y1="${yAt(avg).toFixed(1)}" x2="${W - padR}" y2="${yAt(avg).toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" /><polyline fill="none" stroke="#4f46e5" stroke-width="2.5" points="${series.map((e, i) => `${xAt(i).toFixed(1)},${yAt(Number(e.total_net || 0)).toFixed(1)}`).join(' ')}" />${series.map((e, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(Number(e.total_net || 0)).toFixed(1)}" r="4.5" fill="#4f46e5" /><text x="${xAt(i).toFixed(1)}" y="${yAt(Number(e.total_net || 0)) - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${formatNum(e.total_net)}</text><text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(String(e.exam_date || '').slice(5))}</text>`).join('')}</svg></div>`;
     }
-
     function openExamHistoryModal(studentId) {
       const s = state.students.find(st => String(st.id) === String(studentId)); if (!s) return;
       state.activeHistoryStudentId = s.id;
@@ -1092,51 +1014,37 @@
       renderExamHistoryBody(s.id); openModal('modal-exam-history');
     }
     function renderExamHistoryBody(studentId) {
-      const exams = getExamsForStudent(studentId); const body = document.getElementById('exam-history-body');
+      const exams = getExamsForStudent(studentId), body = document.getElementById('exam-history-body');
       if (!exams.length) { body.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Deneme kaydı yok.</div>`; return; }
-      body.innerHTML = renderExamTrendSvg(exams) + `<div class="space-y-2.5">${exams.map(e => `<div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between"><div><p class="text-sm font-bold text-slate-900">${escapeHtml(e.exam_name)}</p><p class="text-xs text-slate-500">${escapeHtml(e.exam_date)}</p></div><div class="flex items-center gap-2"><span class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold">${formatNum(e.total_net)} Net</span><button onclick="handleDeleteExamResult('${e.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold">Sil</button></div></div>`).join('')}</div>`;
+      body.innerHTML = renderExamTrendSvg(exams) + `<div class="space-y-2.5">${exams.map(e => `<div class="p-4 rounded-2xl border border-slate-200 flex items-center justify-between"><div><p class="text-sm font-bold text-slate-900">${escapeHtml(e.exam_name)}</p><p class="text-xs text-slate-500">${escapeHtml(e.exam_date)}</p></div><div class="flex items-center gap-2"><span class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold">${formatNum(e.total_net)} Net</span>${canDelete() ? `<button onclick="handleDeleteExamResult('${e.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold">Sil</button>` : ''}</div></div>`).join('')}</div>`;
     }
-
     function openReportCard(studentId) {
       const s = state.students.find(st => String(st.id) === String(studentId)); if (!s) return;
-      const exams = getExamsForStudent(studentId); const latest = exams[0] || null;
-      const classPeers = state.students.filter(st => String(st.classId) === String(s.classId));
-      const peerTotals = classPeers.map(st => ({ id: st.id, net: Number(getLatestExamForStudent(st.id)?.total_net || -1) })).filter(x => x.net >= 0).sort((a, b) => b.net - a.net);
-      const classAvg = peerTotals.length ? formatNum(peerTotals.reduce((a, b) => a + b.net, 0) / peerTotals.length) : null;
-      const rankIdx = peerTotals.findIndex(x => String(x.id) === String(s.id));
-      const unpaidTotal = state.payments.filter(p => String(p.student_id) === String(studentId)).reduce((sum, p) => sum + getRemainingAmount(p), 0);
-
+      const exams = getExamsForStudent(studentId), latest = exams[0] || null;
+      const peers = state.students.filter(st => String(st.classId) === String(s.classId)).map(st => ({ id: st.id, net: Number(getLatestExamForStudent(st.id)?.total_net || -1) })).filter(x => x.net >= 0).sort((a, b) => b.net - a.net);
+      const rankIdx = peers.findIndex(x => String(x.id) === String(s.id));
+      const unpaidTotal = canSeeFinance() ? state.payments.filter(p => String(p.student_id) === String(studentId)).reduce((sum, p) => sum + getRemainingAmount(p), 0) : null;
       document.getElementById('print-layer-title').textContent = 'Veli Karnesi Önizleme';
-      document.getElementById('report-card-content').innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5"><div><p class="text-xs font-bold uppercase text-indigo-600">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Öğrenci &amp; Veli Karnesi</h2></div><div class="text-right"><p class="text-lg font-bold">${escapeHtml(s.name)}</p><p class="text-xs text-slate-600">Sınıf: <b>${escapeHtml(getClassDisplayName(s.classId))}</b></p></div></div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Son Net</p><p class="text-2xl font-extrabold text-indigo-700">${latest ? formatNum(latest.total_net) : '-'}</p></div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Sınıf Ortalaması</p><p class="text-2xl font-extrabold text-slate-900">${classAvg ?? '-'}</p></div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Sınıf Sırası</p><p class="text-2xl font-extrabold text-emerald-700">${rankIdx >= 0 ? `${rankIdx + 1}/${peerTotals.length}` : '-'}</p></div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Kalan Aidat</p><p class="text-xl font-extrabold ${unpaidTotal > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-1">${formatTRY(unpaidTotal)}</p></div>
-        </div>
-        ${exams.length >= 2 ? renderExamTrendSvg(exams) : ''}`;
+      document.getElementById('report-card-content').innerHTML = `<div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5"><div><p class="text-xs font-bold uppercase text-indigo-600">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Öğrenci &amp; Veli Karnesi</h2></div><div class="text-right"><p class="text-lg font-bold">${escapeHtml(s.name)}</p><p class="text-xs text-slate-600">Sınıf: <b>${escapeHtml(getClassDisplayName(s.classId))}</b></p></div></div><div class="grid grid-cols-2 sm:grid-cols-${unpaidTotal !== null ? '4' : '3'} gap-3"><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Son Net</p><p class="text-2xl font-extrabold text-indigo-700">${latest ? formatNum(latest.total_net) : '-'}</p></div><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Sınıf Ortalaması</p><p class="text-2xl font-extrabold text-slate-900">${peers.length ? formatNum(peers.reduce((a, b) => a + b.net, 0) / peers.length) : '-'}</p></div><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Sınıf Sırası</p><p class="text-2xl font-extrabold text-emerald-700">${rankIdx >= 0 ? `${rankIdx + 1}/${peers.length}` : '-'}</p></div>${unpaidTotal !== null ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold text-slate-500">Kalan Aidat</p><p class="text-xl font-extrabold ${unpaidTotal > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-1">${formatTRY(unpaidTotal)}</p></div>` : ''}</div>${exams.length >= 2 ? renderExamTrendSvg(exams) : ''}`;
       document.body.classList.add('printing-report'); openModal('print-report-layer');
     }
-    function openPaymentReceipt(paymentId) {
-      const p = state.payments.find(x => String(x.id) === String(paymentId)); if (!p) return;
+    function openPaymentReceipt(id) {
+      if (!canSeeFinance()) return;
+      const p = state.payments.find(x => String(x.id) === String(id)); if (!p) return;
       const s = state.students.find(st => String(st.id) === String(p.student_id));
-      const receiptNo = p.receipt_no || `MKZ-${String(p.id).slice(0, 8).toUpperCase()}`;
       document.getElementById('print-layer-title').textContent = 'Tahsilat Makbuzu Önizleme';
-      document.getElementById('report-card-content').innerHTML = `
-        <div class="flex items-start justify-between border-b border-slate-200 pb-4"><div><p class="text-xs font-bold text-indigo-600 uppercase">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Tahsilat Makbuzu</h2></div><div class="text-right text-xs text-slate-600"><p class="font-bold text-slate-900">${escapeHtml(receiptNo)}</p><p>Tarih: ${escapeHtml(p.paid_at || todayStr)}</p></div></div>
-        <div class="grid grid-cols-2 gap-4 text-sm"><div><p class="text-xs text-slate-500">Öğrenci</p><p class="font-bold">${escapeHtml(s?.name || '-')}</p><p class="text-xs text-slate-500">${escapeHtml(getClassDisplayName(s?.classId || ''))}</p></div><div class="text-right"><p class="text-xs text-slate-500">Açıklama</p><p class="font-bold">${escapeHtml(p.title)}</p><p class="text-xs text-slate-500">Yöntem: ${escapeHtml(p.payment_method || 'Belirtilmedi')}</p></div></div>
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"><span class="text-sm font-semibold text-slate-700">Tahsil Edilen / Toplam</span><span class="text-xl font-extrabold text-emerald-700">${formatTRY(getPaidAmount(p))} / ${formatTRY(p.amount)}</span></div>`;
+      document.getElementById('report-card-content').innerHTML = `<div class="flex items-start justify-between border-b border-slate-200 pb-4"><div><p class="text-xs font-bold text-indigo-600 uppercase">${escapeHtml(state.institution?.name || 'EtütPro')}</p><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Tahsilat Makbuzu</h2></div><div class="text-right text-xs text-slate-600"><p class="font-bold text-slate-900">${escapeHtml(p.receipt_no || `MKZ-${String(p.id).slice(0, 8).toUpperCase()}`)}</p><p>Tarih: ${escapeHtml(p.paid_at || todayStr)}</p></div></div><div class="grid grid-cols-2 gap-4 text-sm"><div><p class="text-xs text-slate-500">Öğrenci</p><p class="font-bold">${escapeHtml(s?.name || '-')}</p></div><div class="text-right"><p class="text-xs text-slate-500">Açıklama</p><p class="font-bold">${escapeHtml(p.title)}</p></div></div><div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"><span class="text-sm font-semibold text-slate-700">Tahsil Edilen / Toplam</span><span class="text-xl font-extrabold text-emerald-700">${formatTRY(getPaidAmount(p))} / ${formatTRY(p.amount)}</span></div>`;
       document.body.classList.add('printing-report'); openModal('print-report-layer');
     }
     function closeReportCard() { closeModal('print-report-layer'); document.body.classList.remove('printing-report'); }
     function printReportCard() { window.print(); }
 
     async function handleDeleteExamResult(examId) {
+      if (!canDelete()) return showToast('Silme yetkiniz yok.', 'error');
       if (!confirm('Bu deneme kaydını silmek istediğine emin misin?')) return;
       const { error } = await sb.from('exam_results').delete().eq('id', examId);
-      if (error) return showToast('Silinemedi: ' + error.message, 'error');
-      await fetchExamResults(); if (state.activeHistoryStudentId) renderExamHistoryBody(state.activeHistoryStudentId); render(); showToast('Deneme kaydı silindi.');
+      if (error) return showToast(error.message, 'error');
+      await fetchExamResults(); if (state.activeHistoryStudentId) renderExamHistoryBody(state.activeHistoryStudentId); render(); showToast('Deneme silindi.');
     }
     function openExamModal(studentId) {
       const s = state.students.find(st => String(st.id) === String(studentId)); if (!s) return;
@@ -1144,46 +1052,33 @@
       document.getElementById('exam-student-id').value = s.id; document.getElementById('exam-modal-student-label').textContent = `${s.name} • ${getClassDisplayName(s.classId)}`;
       document.getElementById('exam-name').value = latest ? `Genel Deneme ${getExamsForStudent(studentId).length + 1}` : 'Genel Deneme 1';
       document.getElementById('exam-date').value = todayStr;
-      const subjects = latest?.subjects_net && Object.keys(latest.subjects_net).length ? Object.keys(latest.subjects_net) : (String(s.classId).startsWith('8') || String(s.classId).startsWith('7') ? EXAM_PRESETS.LGS : EXAM_PRESETS.TYT);
-      renderExamSubjectInputs(subjects, {}); openModal('modal-exam-result');
+      renderExamSubjectInputs(String(s.classId).startsWith('8') || String(s.classId).startsWith('7') ? EXAM_PRESETS.LGS : EXAM_PRESETS.TYT, {}); openModal('modal-exam-result');
     }
-    function applyExamPreset(presetKey) { const subjects = EXAM_PRESETS[presetKey] || EXAM_PRESETS.TYT; const current = {}; document.querySelectorAll('[data-exam-subject]').forEach(inp => { current[inp.dataset.examSubject] = inp.value; }); renderExamSubjectInputs(subjects, current); }
-    function renderExamSubjectInputs(subjects, values) { document.getElementById('exam-subjects-grid').innerHTML = subjects.map(subj => `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(subj)}</label><input type="number" step="0.25" data-exam-subject="${escapeHtml(subj)}" value="${escapeHtml(values[subj] ?? '')}" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>`).join(''); }
+    function applyExamPreset(k) { const cur = {}; document.querySelectorAll('[data-exam-subject]').forEach(inp => { cur[inp.dataset.examSubject] = inp.value; }); renderExamSubjectInputs(EXAM_PRESETS[k] || EXAM_PRESETS.TYT, cur); }
+    function renderExamSubjectInputs(subjects, values) { document.getElementById('exam-subjects-grid').innerHTML = subjects.map(d => `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(d)}</label><input type="number" step="0.25" data-exam-subject="${escapeHtml(d)}" value="${escapeHtml(values[d] ?? '')}" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>`).join(''); }
     async function handleSaveExamResult(e) {
-      e.preventDefault(); const studentId = document.getElementById('exam-student-id').value; const examName = document.getElementById('exam-name').value.trim(); const examDate = document.getElementById('exam-date').value;
+      e.preventDefault();
       const subjectsNet = {}; let totalNet = 0;
-      document.querySelectorAll('[data-exam-subject]').forEach(inp => { const val = inp.value === '' ? 0 : Number(inp.value); subjectsNet[inp.dataset.examSubject] = val; totalNet += val; });
-      const { error } = await sb.from('exam_results').upsert({ institution_id: state.profile.institution_id, student_id: studentId, exam_name: examName, exam_date: examDate, subjects_net: subjectsNet, total_net: formatNum(totalNet) }, { onConflict: 'student_id,exam_name,exam_date' });
-      if (error) return showToast('Deneme neti kaydedilemedi: ' + error.message, 'error');
+      document.querySelectorAll('[data-exam-subject]').forEach(inp => { const v = inp.value === '' ? 0 : Number(inp.value); subjectsNet[inp.dataset.examSubject] = v; totalNet += v; });
+      const { error } = await sb.from('exam_results').upsert({ institution_id: state.profile.institution_id, student_id: document.getElementById('exam-student-id').value, exam_name: document.getElementById('exam-name').value.trim(), exam_date: document.getElementById('exam-date').value, subjects_net: subjectsNet, total_net: formatNum(totalNet) }, { onConflict: 'student_id,exam_name,exam_date' });
+      if (error) return showToast(error.message, 'error');
       closeModal('modal-exam-result'); await fetchExamResults(); render(); showToast('Deneme netleri kaydedildi.');
     }
 
     function getFilteredPayments() {
       const q = state.paymentSearch.toLocaleLowerCase('tr-TR');
       const enriched = state.payments.map(p => ({ ...p, effStatus: effectivePaymentStatus(p), student: state.students.find(s => String(s.id) === String(p.student_id)) }));
-      return {
-        enriched,
-        filtered: enriched.filter(p =>
-          (state.paymentFilter === 'ALL' || p.effStatus === state.paymentFilter) &&
-          (state.paymentClassFilter === 'ALL' || String(p.student?.classId || '') === String(state.paymentClassFilter)) &&
-          (!q || (p.student?.name || '').toLocaleLowerCase('tr-TR').includes(q) || (p.title || '').toLocaleLowerCase('tr-TR').includes(q))
-        ),
-      };
+      return { enriched, filtered: enriched.filter(p => (state.paymentFilter === 'ALL' || p.effStatus === state.paymentFilter) && (state.paymentClassFilter === 'ALL' || String(p.student?.classId || '') === String(state.paymentClassFilter)) && (!q || (p.student?.name || '').toLocaleLowerCase('tr-TR').includes(q) || (p.title || '').toLocaleLowerCase('tr-TR').includes(q))) };
     }
-
     function renderPayments() {
+      if (!canSeeFinance()) return `<div class="p-8 bg-white rounded-2xl border border-slate-200 text-sm text-slate-600">Bu ekran için yetkiniz bulunmuyor.</div>`;
       const { enriched, filtered } = getFilteredPayments();
-      const paidTotal = enriched.reduce((a, b) => a + getPaidAmount(b), 0);
-      const expenseTotal = state.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
-      const remainingTotal = enriched.reduce((a, b) => a + getRemainingAmount(b), 0);
-      const netCash = paidTotal - expenseTotal;
-
+      const paidTotal = enriched.reduce((a, b) => a + getPaidAmount(b), 0), expenseTotal = state.expenses.reduce((a, b) => a + Number(b.amount || 0), 0), remainingTotal = enriched.reduce((a, b) => a + getRemainingAmount(b), 0), netCash = paidTotal - expenseTotal;
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div><h2 class="text-2xl font-bold text-slate-900">Ödemeler &amp; Kasa</h2><p class="text-xs text-slate-500">Kısmi tahsilat, makbuz, mükerrer korumalı toplu aidat, gider defteri ve yedekleme</p></div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Ödemeler &amp; Kasa</h2><p class="text-xs text-slate-500">Kısmi tahsilat, makbuz, toplu aidat, gider defteri</p></div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportBackupJson()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">JSON Yedek</button>
-            <button onclick="exportBackupCsvBundle()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV Yedek</button>
+            ${canExportBackup() ? `<button onclick="exportBackupJson()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">JSON Yedek</button><button onclick="exportBackupCsvBundle()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV Yedek</button>` : ''}
             <button onclick="exportPaymentsCsv()" class="px-3 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 text-xs font-bold hover:bg-slate-50">CSV / Excel</button>
             <button onclick="openBulkPaymentModal()" class="px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Sınıfa Toplu Aidat</button>
             <button onclick="openNewPaymentModal()" class="px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">+ Aidat</button>
@@ -1204,148 +1099,39 @@
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-4 flex flex-col sm:flex-row gap-2.5">
             <input type="search" value="${escapeHtml(state.paymentSearch)}" oninput="state.paymentSearch = this.value; render();" placeholder="Öğrenci veya aidat ara..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
             <select onchange="state.paymentClassFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="ALL">Tüm Sınıflar</option>${state.classes.map(c => `<option value="${c.id}" ${String(state.paymentClassFilter) === String(c.id) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select>
-            <div class="flex gap-1.5 flex-wrap">${[['ALL', 'Tümü'], ['overdue', 'Geciken'], ['partial', 'Kısmi'], ['pending', 'Bekleyen'], ['paid', 'Ödendi']].map(([val, lbl]) => `<button onclick="state.paymentFilter = '${val}'; render();" class="px-3 py-2 rounded-xl text-xs font-bold border ${state.paymentFilter === val ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${lbl}</button>`).join('')}</div>
+            <div class="flex gap-1.5 flex-wrap">${[['ALL', 'Tümü'], ['overdue', 'Geciken'], ['partial', 'Kısmi'], ['pending', 'Bekleyen'], ['paid', 'Ödendi']].map(([v, l]) => `<button onclick="state.paymentFilter = '${v}'; render();" class="px-3 py-2 rounded-xl text-xs font-bold border ${state.paymentFilter === v ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${l}</button>`).join('')}</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[820px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Açıklama</th><th class="px-5 py-3">Ödenen / Toplam</th><th class="px-5 py-3">Son Tarih</th><th class="px-5 py-3">Durum</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Ödeme kaydı bulunamadı.</td></tr>` : filtered.map(p => { const meta = PAYMENT_META[p.effStatus] || PAYMENT_META.pending; const s = p.student; const rem = getRemainingAmount(p); return `<tr class="hover:bg-slate-50/70"><td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(s?.name || 'Bilinmeyen')}<span class="block text-[11px] font-normal text-slate-500">${escapeHtml(getClassDisplayName(s?.classId || ''))}</span></td><td class="px-5 py-3.5 text-slate-700">${escapeHtml(p.title)}</td><td class="px-5 py-3.5 font-bold text-slate-900">${formatTRY(getPaidAmount(p))} / ${formatTRY(p.amount)}${rem > 0 ? `<span class="block text-[11px] font-medium text-rose-600">Kalan: ${formatTRY(rem)}</span>` : ''}</td><td class="px-5 py-3.5 text-slate-600">${escapeHtml(p.due_date)}</td><td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${meta.badge}">${meta.label}</span></td><td class="px-5 py-3.5"><div class="flex items-center justify-end gap-1.5">${rem > 0 ? `<button onclick="openPartialPaymentModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Kısmi</button><button onclick="markPaymentPaid('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Tam Öde</button>` : ''}${getPaidAmount(p) > 0 ? `<button onclick="openPaymentReceipt('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold">Makbuz</button>` : ''}<button onclick="handleDeletePayment('${p.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button></div></td></tr>`; }).join('')}</tbody></table></div>`
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[820px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Açıklama</th><th class="px-5 py-3">Ödenen / Toplam</th><th class="px-5 py-3">Son Tarih</th><th class="px-5 py-3">Durum</th><th class="px-5 py-3 text-right">İşlemler</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.length === 0 ? `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Ödeme kaydı bulunamadı.</td></tr>` : filtered.map(p => { const meta = PAYMENT_META[p.effStatus] || PAYMENT_META.pending, s = p.student, rem = getRemainingAmount(p); return `<tr class="hover:bg-slate-50/70"><td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(s?.name || 'Bilinmeyen')}<span class="block text-[11px] font-normal text-slate-500">${escapeHtml(getClassDisplayName(s?.classId || ''))}</span></td><td class="px-5 py-3.5 text-slate-700">${escapeHtml(p.title)}</td><td class="px-5 py-3.5 font-bold text-slate-900">${formatTRY(getPaidAmount(p))} / ${formatTRY(p.amount)}${rem > 0 ? `<span class="block text-[11px] font-medium text-rose-600">Kalan: ${formatTRY(rem)}</span>` : ''}</td><td class="px-5 py-3.5 text-slate-600">${escapeHtml(p.due_date)}</td><td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${meta.badge}">${meta.label}</span></td><td class="px-5 py-3.5"><div class="flex items-center justify-end gap-1.5">${rem > 0 ? `<button onclick="openPartialPaymentModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Kısmi</button><button onclick="markPaymentPaid('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Tam Öde</button>` : ''}${getPaidAmount(p) > 0 ? `<button onclick="openPaymentReceipt('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold">Makbuz</button>` : ''}${canDelete() ? `<button onclick="handleDeletePayment('${p.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button>` : ''}</div></td></tr>`; }).join('')}</tbody></table></div>`
         }`;
     }
-
     function renderExpensesTable() {
-      return `<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[680px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Gider</th><th class="px-5 py-3">Kategori</th><th class="px-5 py-3">Tarih</th><th class="px-5 py-3">Tutar</th><th class="px-5 py-3 text-right">İşlem</th></tr></thead><tbody class="divide-y divide-slate-100">${state.expenses.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Gider kaydı yok.</td></tr>` : state.expenses.map(e => `<tr><td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(e.title)}<span class="block text-xs font-normal text-slate-500">${escapeHtml(e.note || '')}</span></td><td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(e.category || 'Diğer')}</span></td><td class="px-5 py-3.5 text-slate-600">${escapeHtml(e.expense_date)}</td><td class="px-5 py-3.5 font-bold text-rose-600">${formatTRY(e.amount)}</td><td class="px-5 py-3.5 text-right"><button onclick="handleDeleteExpense('${e.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button></td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm min-w-[680px]"><thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500"><tr><th class="px-5 py-3">Gider</th><th class="px-5 py-3">Kategori</th><th class="px-5 py-3">Tarih</th><th class="px-5 py-3">Tutar</th><th class="px-5 py-3 text-right">İşlem</th></tr></thead><tbody class="divide-y divide-slate-100">${state.expenses.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Gider kaydı yok.</td></tr>` : state.expenses.map(e => `<tr><td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(e.title)}<span class="block text-xs font-normal text-slate-500">${escapeHtml(e.note || '')}</span></td><td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(e.category || 'Diğer')}</span></td><td class="px-5 py-3.5 text-slate-600">${escapeHtml(e.expense_date)}</td><td class="px-5 py-3.5 font-bold text-rose-600">${formatTRY(e.amount)}</td><td class="px-5 py-3.5 text-right">${canDelete() ? `<button onclick="handleDeleteExpense('${e.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600">Sil</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
-    function openPartialPaymentModal(paymentId) {
-      const p = state.payments.find(x => String(x.id) === String(paymentId)); if (!p) return;
-      const s = state.students.find(st => String(st.id) === String(p.student_id));
-      const rem = getRemainingAmount(p);
-      document.getElementById('partial-payment-id').value = p.id;
-      document.getElementById('partial-payment-info').textContent = `${s?.name || ''} • ${p.title} • Kalan: ${formatTRY(rem)}`;
-      document.getElementById('partial-payment-amount').max = rem;
-      document.getElementById('partial-payment-amount').value = rem;
-      openModal('modal-partial-payment');
-    }
-    async function handlePartialPayment(e) {
-      e.preventDefault();
-      const id = document.getElementById('partial-payment-id').value;
-      const p = state.payments.find(x => String(x.id) === String(id)); if (!p) return;
-      const addAmt = Number(document.getElementById('partial-payment-amount').value);
-      const method = document.getElementById('partial-payment-method').value;
-      const newPaid = Math.min(Number(p.amount || 0), getPaidAmount(p) + addAmt);
-      const isFull = newPaid >= Number(p.amount || 0);
-      const receiptNo = p.receipt_no || `MKZ-${Date.now().toString().slice(-6)}`;
-      const { error } = await sb.from('payments').update({ paid_amount: newPaid, status: isFull ? 'paid' : 'partial', paid_at: todayStr, payment_method: method, receipt_no: receiptNo }).eq('id', id);
-      if (error) return showToast('Tahsilat işlenemedi: ' + error.message, 'error');
-      closeModal('modal-partial-payment'); await fetchPayments(); render(); showToast('Tahsilat kaydedildi.');
-    }
-
-    function openBulkPaymentModal() {
-      if (!state.classes.length) return showToast('Önce sınıf ekleyin.', 'error');
-      const sel = document.getElementById('bulk-payment-class');
-      const defaultClass = state.paymentClassFilter !== 'ALL' ? state.paymentClassFilter : state.classes[0].id;
-      sel.innerHTML = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(defaultClass) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
-      document.getElementById('bulk-payment-due-date').value = todayStr;
-      updateBulkPaymentCountLabel(); openModal('modal-bulk-payment');
-    }
-    function updateBulkPaymentCountLabel() {
-      const classId = document.getElementById('bulk-payment-class').value;
-      const title = (document.getElementById('bulk-payment-title').value || '').trim().toLocaleLowerCase('tr-TR');
-      const activeList = state.students.filter(s => String(s.classId) === String(classId) && (s.status || 'active') === 'active');
-      const dupCount = activeList.filter(s => state.payments.some(p => String(p.student_id) === String(s.id) && String(p.title || '').trim().toLocaleLowerCase('tr-TR') === title)).length;
-      document.getElementById('bulk-payment-count-label').textContent = `${activeList.length} aktif öğrenci${dupCount ? ` • ${dupCount} mükerrer tespit edildi` : ''}`;
-    }
-    async function handleBulkPayment(e) {
-      e.preventDefault();
-      const classId = document.getElementById('bulk-payment-class').value;
-      const title = document.getElementById('bulk-payment-title').value.trim();
-      const skipDups = document.getElementById('bulk-payment-skip-dups').checked;
-      let targets = state.students.filter(s => String(s.classId) === String(classId) && (s.status || 'active') === 'active');
-      if (skipDups) {
-        targets = targets.filter(s => !state.payments.some(p => String(p.student_id) === String(s.id) && String(p.title || '').trim().toLocaleLowerCase('tr-TR') === title.toLocaleLowerCase('tr-TR')));
-      }
-      if (!targets.length) return showToast('Oluşturulacak yeni kayıt bulunamadı.', 'error');
-      const amount = Number(document.getElementById('bulk-payment-amount').value);
-      const dueDate = document.getElementById('bulk-payment-due-date').value;
-      const status = document.getElementById('bulk-payment-status').value;
-      const method = document.getElementById('bulk-payment-method').value || null;
-      const btn = document.getElementById('bulk-payment-submit-btn'); btn.disabled = true;
-      try {
-        const rows = targets.map(s => ({ institution_id: state.profile.institution_id, student_id: s.id, title, amount, paid_amount: status === 'paid' ? amount : 0, due_date: dueDate, paid_at: status === 'paid' ? todayStr : null, status, payment_method: method }));
-        const { error } = await sb.from('payments').insert(rows);
-        if (error) return showToast('Toplu aidat eklenemedi: ' + error.message, 'error');
-        closeModal('modal-bulk-payment'); await fetchPayments(); render(); showToast(`${targets.length} öğrenci için aidat açıldı.`);
-      } finally { btn.disabled = false; }
-    }
-
+    function openPartialPaymentModal(id) { const p = state.payments.find(x => String(x.id) === String(id)); if (!p) return; const s = state.students.find(st => String(st.id) === String(p.student_id)); const rem = getRemainingAmount(p); document.getElementById('partial-payment-id').value = p.id; document.getElementById('partial-payment-info').textContent = `${s?.name || ''} • ${p.title} • Kalan: ${formatTRY(rem)}`; document.getElementById('partial-payment-amount').max = rem; document.getElementById('partial-payment-amount').value = rem; openModal('modal-partial-payment'); }
+    async function handlePartialPayment(e) { e.preventDefault(); const id = document.getElementById('partial-payment-id').value, p = state.payments.find(x => String(x.id) === String(id)); if (!p) return; const newPaid = Math.min(Number(p.amount || 0), getPaidAmount(p) + Number(document.getElementById('partial-payment-amount').value)); const { error } = await sb.from('payments').update({ paid_amount: newPaid, status: newPaid >= Number(p.amount || 0) ? 'paid' : 'partial', paid_at: todayStr, payment_method: document.getElementById('partial-payment-method').value, receipt_no: p.receipt_no || `MKZ-${Date.now().toString().slice(-6)}` }).eq('id', id); if (error) return showToast(error.message, 'error'); closeModal('modal-partial-payment'); await fetchPayments(); render(); showToast('Tahsilat kaydedildi.'); }
+    function openBulkPaymentModal() { const sel = document.getElementById('bulk-payment-class'); sel.innerHTML = state.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(''); document.getElementById('bulk-payment-due-date').value = todayStr; updateBulkPaymentCountLabel(); openModal('modal-bulk-payment'); }
+    function updateBulkPaymentCountLabel() { const cid = document.getElementById('bulk-payment-class').value, title = (document.getElementById('bulk-payment-title').value || '').trim().toLocaleLowerCase('tr-TR'); const active = state.students.filter(s => String(s.classId) === String(cid) && (s.status || 'active') === 'active'); const dups = active.filter(s => state.payments.some(p => String(p.student_id) === String(s.id) && String(p.title || '').trim().toLocaleLowerCase('tr-TR') === title)).length; document.getElementById('bulk-payment-count-label').textContent = `${active.length} aktif öğrenci${dups ? ` • ${dups} mükerrer` : ''}`; }
+    async function handleBulkPayment(e) { e.preventDefault(); const cid = document.getElementById('bulk-payment-class').value, title = document.getElementById('bulk-payment-title').value.trim(), skip = document.getElementById('bulk-payment-skip-dups').checked; let targets = state.students.filter(s => String(s.classId) === String(cid) && (s.status || 'active') === 'active'); if (skip) targets = targets.filter(s => !state.payments.some(p => String(p.student_id) === String(s.id) && String(p.title || '').trim().toLocaleLowerCase('tr-TR') === title.toLocaleLowerCase('tr-TR'))); if (!targets.length) return showToast('Yeni kayıt yok.', 'error'); const amount = Number(document.getElementById('bulk-payment-amount').value), due = document.getElementById('bulk-payment-due-date').value, status = document.getElementById('bulk-payment-status').value, method = document.getElementById('bulk-payment-method').value || null; const { error } = await sb.from('payments').insert(targets.map(s => ({ institution_id: state.profile.institution_id, student_id: s.id, title, amount, paid_amount: status === 'paid' ? amount : 0, due_date: due, paid_at: status === 'paid' ? todayStr : null, status, payment_method: method }))); if (error) return showToast(error.message, 'error'); closeModal('modal-bulk-payment'); await fetchPayments(); render(); showToast(`${targets.length} aidat açıldı.`); }
     function openNewExpenseModal() { document.getElementById('expense-date').value = todayStr; openModal('modal-new-expense'); }
-    async function handleAddExpense(e) {
-      e.preventDefault();
-      const { error } = await sb.from('expenses').insert({ institution_id: state.profile.institution_id, title: document.getElementById('expense-title').value.trim(), category: document.getElementById('expense-category').value, amount: Number(document.getElementById('expense-amount').value), expense_date: document.getElementById('expense-date').value, note: document.getElementById('expense-note').value.trim() || null });
-      if (error) return showToast('Gider eklenemedi: ' + error.message, 'error');
-      e.target.reset(); closeModal('modal-new-expense'); await fetchExpenses(); render(); showToast('Gider kaydedildi.');
-    }
-    async function handleDeleteExpense(id) {
-      if (!confirm('Bu gider kaydını silmek istediğine emin misin?')) return;
-      const { error } = await sb.from('expenses').delete().eq('id', id);
-      if (error) return showToast('Silinemedi: ' + error.message, 'error');
-      await fetchExpenses(); render(); showToast('Gider silindi.');
-    }
+    async function handleAddExpense(e) { e.preventDefault(); const { error } = await sb.from('expenses').insert({ institution_id: state.profile.institution_id, title: document.getElementById('expense-title').value.trim(), category: document.getElementById('expense-category').value, amount: Number(document.getElementById('expense-amount').value), expense_date: document.getElementById('expense-date').value, note: document.getElementById('expense-note').value.trim() || null }); if (error) return showToast(error.message, 'error'); e.target.reset(); closeModal('modal-new-expense'); await fetchExpenses(); render(); showToast('Gider kaydedildi.'); }
+    async function handleDeleteExpense(id) { if (!canDelete() || !confirm('Gider silinsin mi?')) return; const { error } = await sb.from('expenses').delete().eq('id', id); if (error) return showToast(error.message, 'error'); await fetchExpenses(); render(); showToast('Gider silindi.'); }
 
-    function downloadCsvFile(filename, rows) {
-      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const content = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
-      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-    function exportPaymentsCsv() {
-      const { filtered } = getFilteredPayments();
-      if (!filtered.length) return showToast('Dışa aktarılacak kayıt yok.', 'error');
-      const rows = [['Öğrenci', 'Sınıf', 'Açıklama', 'Toplam (TL)', 'Ödenen (TL)', 'Kalan (TL)', 'Son Tarih', 'Durum', 'Makbuz No']];
-      filtered.forEach(p => rows.push([p.student?.name || '', getClassDisplayName(p.student?.classId || ''), p.title, Number(p.amount || 0).toFixed(2).replace('.', ','), getPaidAmount(p).toFixed(2).replace('.', ','), getRemainingAmount(p).toFixed(2).replace('.', ','), p.due_date || '', PAYMENT_META[p.effStatus]?.label || p.effStatus, p.receipt_no || '']));
-      downloadCsvFile(`etutpro-odemeler-${todayStr}.csv`, rows);
-      showToast('Ödemeler CSV indirildi.');
-    }
-    function exportBackupJson() {
-      const payload = { exported_at: new Date().toISOString(), institution: state.institution, students: state.students, payments: state.payments, expenses: state.expenses, exam_results: state.examResults };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `etutpro-yedek-${todayStr}.json`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast('JSON yedek indirildi.');
-    }
-    function exportBackupCsvBundle() {
-      exportPaymentsCsv();
-      exportMonthlyAttendanceCsv();
-      downloadCsvFile(`etutpro-ogrenciler-${todayStr}.csv`, [['Ad Soyad', 'Sınıf', 'Veli', 'Telefon', 'Durum'], ...state.students.map(s => [s.name, getClassDisplayName(s.classId), s.parentName, s.phone, s.status || 'active'])]);
-      showToast('CSV yedek dosyaları indirildi.');
-    }
+    function downloadCsvFile(filename, rows) { const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`; const blob = new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+    function exportPaymentsCsv() { const { filtered } = getFilteredPayments(); if (!filtered.length) return showToast('Kayıt yok.', 'error'); downloadCsvFile(`etutpro-odemeler-${todayStr}.csv`, [['Öğrenci', 'Sınıf', 'Açıklama', 'Toplam', 'Ödenen', 'Kalan', 'Son Tarih', 'Durum', 'Makbuz No'], ...filtered.map(p => [p.student?.name || '', getClassDisplayName(p.student?.classId || ''), p.title, Number(p.amount || 0).toFixed(2).replace('.', ','), getPaidAmount(p).toFixed(2).replace('.', ','), getRemainingAmount(p).toFixed(2).replace('.', ','), p.due_date || '', PAYMENT_META[p.effStatus]?.label || p.effStatus, p.receipt_no || ''])]); showToast('Ödemeler CSV indirildi.'); }
+    function exportBackupJson() { if (!canExportBackup()) return showToast('Yedek yetkiniz yok.', 'error'); const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), institution: state.institution, students: state.students, payments: state.payments, expenses: state.expenses, exam_results: state.examResults }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `etutpro-yedek-${todayStr}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('JSON yedek indirildi.'); }
+    function exportBackupCsvBundle() { if (!canExportBackup()) return showToast('Yedek yetkiniz yok.', 'error'); exportPaymentsCsv(); exportMonthlyAttendanceCsv(); downloadCsvFile(`etutpro-ogrenciler-${todayStr}.csv`, [['Ad Soyad', 'Sınıf', 'Veli', 'Telefon', 'Durum'], ...state.students.map(s => [s.name, getClassDisplayName(s.classId), s.parentName, s.phone, s.status || 'active'])]); showToast('CSV yedekleri indirildi.'); }
 
-    function openNewPaymentModal() {
-      if (!state.students.length) return showToast('Önce öğrenci ekleyin.', 'error');
-      document.getElementById('payment-student-id').innerHTML = state.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(getClassDisplayName(s.classId))})</option>`).join('');
-      document.getElementById('payment-due-date').value = todayStr; openModal('modal-new-payment');
-    }
-    async function handleAddPayment(e) {
-      e.preventDefault(); const status = document.getElementById('payment-status').value; const amount = Number(document.getElementById('payment-amount').value);
-      const { error } = await sb.from('payments').insert({ institution_id: state.profile.institution_id, student_id: document.getElementById('payment-student-id').value, title: document.getElementById('payment-title').value.trim(), amount, paid_amount: status === 'paid' ? amount : 0, due_date: document.getElementById('payment-due-date').value, paid_at: status === 'paid' ? todayStr : null, status, payment_method: document.getElementById('payment-method').value || null, note: document.getElementById('payment-note').value.trim() || null });
-      if (error) return showToast('Aidat eklenemedi: ' + error.message, 'error');
-      e.target.reset(); closeModal('modal-new-payment'); await fetchPayments(); render(); showToast('Aidat eklendi.');
-    }
-    async function markPaymentPaid(id) {
-      const p = state.payments.find(x => String(x.id) === String(id)); if (!p) return;
-      const receiptNo = p.receipt_no || `MKZ-${Date.now().toString().slice(-6)}`;
-      const { error } = await sb.from('payments').update({ status: 'paid', paid_amount: Number(p.amount || 0), paid_at: todayStr, receipt_no: receiptNo }).eq('id', id);
-      if (error) return showToast('Güncellenemedi: ' + error.message, 'error');
-      await fetchPayments(); render(); showToast('Ödeme tamamlandı.');
-    }
-    async function handleDeletePayment(id) { if (!confirm('Bu ödeme kaydını silmek istediğine emin misin?')) return; const { error } = await sb.from('payments').delete().eq('id', id); if (error) return showToast('Silinemedi: ' + error.message, 'error'); await fetchPayments(); render(); showToast('Ödeme silindi.'); }
+    function openNewPaymentModal() { document.getElementById('payment-student-id').innerHTML = state.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(getClassDisplayName(s.classId))})</option>`).join(''); document.getElementById('payment-due-date').value = todayStr; openModal('modal-new-payment'); }
+    async function handleAddPayment(e) { e.preventDefault(); const status = document.getElementById('payment-status').value, amount = Number(document.getElementById('payment-amount').value); const { error } = await sb.from('payments').insert({ institution_id: state.profile.institution_id, student_id: document.getElementById('payment-student-id').value, title: document.getElementById('payment-title').value.trim(), amount, paid_amount: status === 'paid' ? amount : 0, due_date: document.getElementById('payment-due-date').value, paid_at: status === 'paid' ? todayStr : null, status, payment_method: document.getElementById('payment-method').value || null, note: document.getElementById('payment-note').value.trim() || null }); if (error) return showToast(error.message, 'error'); e.target.reset(); closeModal('modal-new-payment'); await fetchPayments(); render(); showToast('Aidat eklendi.'); }
+    async function markPaymentPaid(id) { const p = state.payments.find(x => String(x.id) === String(id)); if (!p) return; const { error } = await sb.from('payments').update({ status: 'paid', paid_amount: Number(p.amount || 0), paid_at: todayStr, receipt_no: p.receipt_no || `MKZ-${Date.now().toString().slice(-6)}` }).eq('id', id); if (error) return showToast(error.message, 'error'); await fetchPayments(); render(); showToast('Ödeme tamamlandı.'); }
+    async function handleDeletePayment(id) { if (!canDelete() || !confirm('Ödeme silinsin mi?')) return; const { error } = await sb.from('payments').delete().eq('id', id); if (error) return showToast(error.message, 'error'); await fetchPayments(); render(); showToast('Ödeme silindi.'); }
 
-    function openNewStudentModal() { if (!state.classes.length) return showToast('Önce sınıf ekleyin.', 'error'); document.getElementById('new-student-class').innerHTML = state.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(''); openModal('modal-new-student'); }
+    function openNewStudentModal() { document.getElementById('new-student-class').innerHTML = state.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(''); openModal('modal-new-student'); }
     function openEditStudentModal(id) { const s = state.students.find(st => String(st.id) === String(id)); if (!s) return; document.getElementById('edit-student-id').value = s.id; document.getElementById('edit-student-name').value = s.name; document.getElementById('edit-student-parent').value = s.parentName; document.getElementById('edit-student-phone').value = s.phone; document.getElementById('edit-student-status').value = s.status || 'active'; document.getElementById('edit-student-class').innerHTML = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(s.classId) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join(''); openModal('modal-edit-student'); }
-    async function handleAddStudent(e) { e.preventDefault(); const name = document.getElementById('new-student-name').value.trim(); const { error } = await sb.from('students').insert({ institution_id: state.profile.institution_id, full_name: name, class_name: document.getElementById('new-student-class').value, status: document.getElementById('new-student-status').value, parent_name: document.getElementById('new-student-parent').value.trim(), parent_phone: normalizePhone(document.getElementById('new-student-phone').value) }); if (error) return showToast('Öğrenci eklenemedi: ' + error.message, 'error'); e.target.reset(); closeModal('modal-new-student'); await fetchStudents(); render(); showToast(`${name} kaydedildi.`); }
-    async function handleUpdateStudent(e) { e.preventDefault(); const id = document.getElementById('edit-student-id').value; const name = document.getElementById('edit-student-name').value.trim(); const { error } = await sb.from('students').update({ full_name: name, class_name: document.getElementById('edit-student-class').value, status: document.getElementById('edit-student-status').value, parent_name: document.getElementById('edit-student-parent').value.trim(), parent_phone: normalizePhone(document.getElementById('edit-student-phone').value) }).eq('id', id); if (error) return showToast('Güncellenemedi: ' + error.message, 'error'); closeModal('modal-edit-student'); await fetchStudents(); render(); showToast(`${name} güncellendi.`); }
-    async function handleDeleteStudent(id) { const s = state.students.find(st => String(st.id) === String(id)); if (!s) return; if (!confirm(`"${s.name}" kaydını silmek istediğine emin misin?`)) return; const { error } = await sb.from('students').delete().eq('id', id); if (error) return showToast('Silinemedi: ' + error.message, 'error'); await Promise.all([fetchStudents(), fetchPayments(), fetchExamResults(), fetchAttendanceHistory()]); render(); showToast(`${s.name} silindi.`); }
+    async function handleAddStudent(e) { e.preventDefault(); const name = document.getElementById('new-student-name').value.trim(); const { error } = await sb.from('students').insert({ institution_id: state.profile.institution_id, full_name: name, class_name: document.getElementById('new-student-class').value, status: document.getElementById('new-student-status').value, parent_name: document.getElementById('new-student-parent').value.trim(), parent_phone: normalizePhone(document.getElementById('new-student-phone').value) }); if (error) return showToast(error.message, 'error'); e.target.reset(); closeModal('modal-new-student'); await fetchStudents(); render(); showToast(`${name} kaydedildi.`); }
+    async function handleUpdateStudent(e) { e.preventDefault(); const id = document.getElementById('edit-student-id').value, name = document.getElementById('edit-student-name').value.trim(); const { error } = await sb.from('students').update({ full_name: name, class_name: document.getElementById('edit-student-class').value, status: document.getElementById('edit-student-status').value, parent_name: document.getElementById('edit-student-parent').value.trim(), parent_phone: normalizePhone(document.getElementById('edit-student-phone').value) }).eq('id', id); if (error) return showToast(error.message, 'error'); closeModal('modal-edit-student'); await fetchStudents(); render(); showToast(`${name} güncellendi.`); }
+    async function handleDeleteStudent(id) { if (!canDelete()) return showToast('Silme yetkiniz yok.', 'error'); const s = state.students.find(st => String(st.id) === String(id)); if (!s || !confirm(`"${s.name}" silinsin mi?`)) return; const { error } = await sb.from('students').delete().eq('id', id); if (error) return showToast(error.message, 'error'); await Promise.all([fetchStudents(), fetchPayments(), fetchExamResults(), fetchAttendanceHistory()]); render(); showToast(`${s.name} silindi.`); }
 
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
