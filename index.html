@@ -29,7 +29,13 @@
     .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 
     @media print {
-      body { background: #ffffff !important; }
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+      .safe-pb { padding-bottom: 0 !important; }
       body.printing-report > *:not(#print-report-layer) { display: none !important; }
       #print-report-layer {
         display: block !important;
@@ -37,6 +43,7 @@
         inset: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
+        overflow: visible !important;
       }
       .no-print { display: none !important; }
       .print-card {
@@ -44,6 +51,8 @@
         border: 1px solid #cbd5e1 !important;
         max-width: 100% !important;
         border-radius: 12px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
   </style>
@@ -52,7 +61,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- AUTH LOGIN GATE -->
-  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center gap-3 mb-5">
         <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
@@ -134,7 +143,7 @@
   <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 no-print" id="mobile-nav"></nav>
 
   <!-- MODAL: Sınıf Yönetimi -->
-  <div id="modal-classes" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-classes" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50">
         <div>
@@ -170,7 +179,7 @@
   </div>
 
   <!-- MODAL: Yeni Öğrenci -->
-  <div id="modal-new-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-new-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">Yeni Öğrenci Kaydı</h3>
@@ -214,7 +223,7 @@
   </div>
 
   <!-- MODAL: Öğrenci Düzenle -->
-  <div id="modal-edit-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-edit-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">Öğrenci Bilgilerini Düzenle</h3>
@@ -259,7 +268,7 @@
   </div>
 
   <!-- MODAL: CSV Öğrenci İçe Aktar -->
-  <div id="modal-import-students" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-import-students" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/60">
         <div>
@@ -280,7 +289,7 @@
   </div>
 
   <!-- MODAL: Deneme Neti Gir / Güncelle -->
-  <div id="modal-exam-result" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-exam-result" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
@@ -316,7 +325,7 @@
   </div>
 
   <!-- MODAL: Deneme Geçmişi, SVG Grafik ve Net Değişimi -->
-  <div id="modal-exam-history" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-exam-history" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-indigo-50/50">
         <div class="min-w-0">
@@ -356,7 +365,7 @@
   </div>
 
   <!-- MODAL: Yeni Aidat / Ödeme Kaydı -->
-  <div id="modal-new-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-new-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">Yeni Aidat / Ödeme Kaydı</h3>
@@ -373,7 +382,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Toplam Tutar (₺) *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Toplam Tutar (TL) *</label>
             <input type="number" step="0.01" min="1" id="payment-amount" required placeholder="4500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
@@ -413,7 +422,7 @@
   </div>
 
   <!-- MODAL: Kısmi Tahsilat -->
-  <div id="modal-partial-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-partial-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60">
         <div>
@@ -425,7 +434,7 @@
       <form onsubmit="handlePartialPayment(event)" class="p-5 space-y-4">
         <input type="hidden" id="partial-payment-id" />
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tahsil Edilecek Tutar (₺) *</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tahsil Edilecek Tutar (TL) *</label>
           <input type="number" step="0.01" min="0.01" id="partial-payment-amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div>
@@ -445,7 +454,7 @@
   </div>
 
   <!-- MODAL: Sınıfa Toplu Aylık Aidat -->
-  <div id="modal-bulk-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-bulk-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60">
         <div>
@@ -465,7 +474,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺) *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (TL) *</label>
             <input type="number" step="0.01" min="1" id="bulk-payment-amount" required placeholder="4500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
@@ -505,7 +514,7 @@
   </div>
 
   <!-- MODAL: Gider Ekle -->
-  <div id="modal-new-expense" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-new-expense" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">Yeni Gider Kaydı</h3>
@@ -528,7 +537,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺) *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (TL) *</label>
             <input type="number" step="0.01" min="1" id="expense-amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
         </div>
@@ -549,7 +558,7 @@
   </div>
 
   <!-- MODAL: Yoklama Özeti -->
-  <div id="modal-attendance-summary" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div id="modal-attendance-summary" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60">
         <div>
@@ -643,7 +652,9 @@
       return '90' + digits;
     }
     function formatTRY(val) {
-      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(Number(val || 0));
+      const safeVal = Number.isFinite(Number(val)) ? Number(val) : 0;
+      const formatted = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(safeVal);
+      return `${formatted} TL`;
     }
     function formatNum(val) { return Number(Number(val || 0).toFixed(2)); }
     function formatDeltaBadge(delta) {
@@ -852,7 +863,7 @@
       if (error) return showToast('Sınıf bağlanamadı: ' + error.message, 'error');
       s.classId = newClassId;
       await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
-      renderClassesManager(); render(); showToast(`${s.name} → ${getClassDisplayName(newClassId)}`);
+      renderClassesManager(); render(); showToast(`${s.name} -> ${getClassDisplayName(newClassId)}`);
     }
 
     function renderNav() {
