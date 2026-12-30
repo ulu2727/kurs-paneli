@@ -184,6 +184,65 @@
     </div>
   </div>
 
+  <!-- MODAL: Yeni Aidat / Ödeme Kaydı -->
+  <div id="modal-new-payment" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">Yeni Aidat / Ödeme Kaydı</h3>
+        <button onclick="closeModal('modal-new-payment')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddPayment(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Öğrenci *</label>
+          <select id="payment-student-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama / Dönem *</label>
+          <input type="text" id="payment-title" required value="Aylık Aidat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺) *</label>
+            <input type="number" step="0.01" min="1" id="payment-amount" required placeholder="4500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Son Ödeme Tarihi *</label>
+            <input type="date" id="payment-due-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Durum</label>
+            <select id="payment-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="pending">Bekliyor</option>
+              <option value="paid">Ödendi</option>
+              <option value="overdue">Gecikti</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ödeme Yöntemi</label>
+            <select id="payment-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="">Seçilmedi</option>
+              <option value="Havale / EFT">Havale / EFT</option>
+              <option value="Nakit">Nakit</option>
+              <option value="Kredi Kartı">Kredi Kartı</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Not</label>
+          <input type="text" id="payment-note" placeholder="Opsiyonel açıklama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-new-payment')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: Yoklama Özeti -->
   <div id="modal-attendance-summary" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
@@ -220,11 +279,14 @@
         { id: '11A', name: '11-A YKS Hazırlık', schedule: '14:00 - 17:30' },
       ],
       students: [],
+      payments: [],
       attendanceToday: [],
       attendanceSelectedDateRows: [],
       attendanceDraft: { selectedClassId: '12A', date: todayStr, records: {} },
       studentSearch: '',
       studentClassFilter: 'ALL',
+      paymentFilter: 'ALL',
+      paymentSearch: '',
       savingAttendance: false,
     };
 
@@ -235,10 +297,16 @@
       late:    { label: 'Geç Kaldı', bg: 'bg-amber-50/70 border-amber-200', badge: 'bg-amber-500 text-white' },
       excused: { label: 'İzinli', bg: 'bg-sky-50/70 border-sky-200', badge: 'bg-sky-600 text-white' },
     };
+    const PAYMENT_META = {
+      paid:    { label: 'Ödendi', badge: 'bg-emerald-100 text-emerald-800' },
+      pending: { label: 'Bekliyor', badge: 'bg-amber-100 text-amber-800' },
+      overdue: { label: 'Gecikti', badge: 'bg-rose-100 text-rose-800' },
+    };
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Ana Sayfa', shortLabel: 'Özet', icon: 'layout-dashboard' },
       { id: 'attendance', label: 'Yoklama', shortLabel: 'Yoklama', icon: 'clipboard-check' },
       { id: 'students', label: 'Öğrenciler', shortLabel: 'Öğrenci', icon: 'users' },
+      { id: 'payments', label: 'Ödemeler', shortLabel: 'Kasa', icon: 'wallet' },
     ];
 
     function escapeHtml(str) {
@@ -250,6 +318,15 @@
       if (digits.startsWith('90')) return digits;
       if (digits.startsWith('0')) return '9' + digits;
       return '90' + digits;
+    }
+    function formatTRY(val) {
+      const num = Number(val || 0);
+      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(num);
+    }
+    function effectivePaymentStatus(payment) {
+      if (payment.status === 'paid') return 'paid';
+      if (payment.status === 'overdue') return 'overdue';
+      return payment.due_date && payment.due_date < todayStr ? 'overdue' : 'pending';
     }
     function showToast(text, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -268,6 +345,10 @@
     function buildAbsenceMessage(student, dateStr) {
       const inst = state.institution?.name || 'EtütPro';
       return `Sayın ${student.parentName || 'Velimiz'}, öğrencimiz ${student.name} ${dateStr} tarihinde derse katılmamıştır. Bilgi için kurumumuzla iletişime geçebilirsiniz. — ${inst}`;
+    }
+    function buildPaymentReminderMessage(student, payment) {
+      const inst = state.institution?.name || 'EtütPro';
+      return `Sayın ${student.parentName || 'Velimiz'}, ${student.name} için "${payment.title}" (${formatTRY(payment.amount)}, son tarih: ${payment.due_date}) ödemesinin hatırlatmasını paylaşmak isteriz. — ${inst}`;
     }
 
     async function handleLogin(e) {
@@ -292,7 +373,7 @@
     async function handleLogout() {
       await sb.auth.signOut();
       state.session = null; state.profile = null; state.institution = null;
-      state.students = []; state.attendanceToday = []; state.attendanceSelectedDateRows = [];
+      state.students = []; state.payments = []; state.attendanceToday = []; state.attendanceSelectedDateRows = [];
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
@@ -312,7 +393,7 @@
       document.getElementById('user-email-label').textContent = profile.full_name || state.session.user.email;
       document.getElementById('user-role-label').textContent = profile.role || 'Kurum Kullanıcısı';
       document.getElementById('user-initials').textContent = (profile.full_name || state.session.user.email || 'KP').slice(0, 2).toUpperCase();
-      await Promise.all([fetchStudents(), fetchAttendanceToday()]);
+      await Promise.all([fetchStudents(), fetchAttendanceToday(), fetchPayments()]);
       await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       render();
     }
@@ -327,6 +408,21 @@
         id: r.id, name: r.full_name, classId: r.class_name || '8A',
         parentName: r.parent_name || '', phone: r.parent_phone || '',
       }));
+    }
+
+    async function fetchPayments() {
+      const { data, error } = await sb
+        .from('payments')
+        .select('id, institution_id, student_id, title, amount, due_date, paid_at, status, payment_method, note')
+        .order('due_date', { ascending: false });
+      if (error) {
+        if (!error.message?.includes('does not exist')) {
+          showToast('Ödemeler yüklenemedi: ' + error.message, 'error');
+        }
+        state.payments = [];
+        return;
+      }
+      state.payments = data || [];
     }
 
     async function fetchAttendanceByDate(dateStr) {
@@ -352,7 +448,7 @@
           <i data-lucide="${item.icon}" class="w-4 h-4"></i><span>${item.label}</span>
         </button>`
       ).join('');
-      document.getElementById('mobile-nav').innerHTML = `<div class="grid grid-cols-3 gap-1">` + NAV_ITEMS.map(item =>
+      document.getElementById('mobile-nav').innerHTML = `<div class="grid grid-cols-4 gap-1">` + NAV_ITEMS.map(item =>
         `<button onclick="navigate('${item.id}')" class="flex flex-col items-center py-1.5 rounded-xl ${state.activeView === item.id ? 'text-indigo-600 bg-indigo-50/70' : 'text-slate-500'}">
           <i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i><span class="text-[11px] font-semibold">${item.shortLabel}</span>
         </button>`
@@ -370,24 +466,30 @@
     function render() {
       renderNav();
       const c = document.getElementById('view-container');
-      c.innerHTML = state.activeView === 'dashboard' ? renderDashboard()
-        : state.activeView === 'attendance' ? renderAttendance()
-        : renderStudents();
+      if (state.activeView === 'dashboard') c.innerHTML = renderDashboard();
+      else if (state.activeView === 'attendance') c.innerHTML = renderAttendance();
+      else if (state.activeView === 'students') c.innerHTML = renderStudents();
+      else c.innerHTML = renderPayments();
       lucide.createIcons();
     }
 
     function renderDashboard() {
       const absences = state.attendanceToday.filter(a => a.status === 'absent');
-      const lateCount = state.attendanceToday.filter(a => a.status === 'late').length;
-      const presentCount = state.attendanceToday.filter(a => a.status === 'present').length;
+      const monthPrefix = todayStr.slice(0, 7);
+      const collectedThisMonth = state.payments
+        .filter(p => effectivePaymentStatus(p) === 'paid' && (p.paid_at || p.due_date || '').startsWith(monthPrefix))
+        .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+      const overduePayments = state.payments.filter(p => effectivePaymentStatus(p) === 'overdue');
+      const overdueTotal = overduePayments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h2 class="text-2xl font-bold text-slate-900">Panel Özeti</h2>
             <p class="text-sm text-slate-500">Kurum: ${escapeHtml(state.institution?.name || '-')} • ${todayStr}</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="navigate('attendance')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">Yoklama Al</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openNewPaymentModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">+ Aidat Ekle</button>
             <button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">+ Yeni Öğrenci</button>
           </div>
         </div>
@@ -398,41 +500,60 @@
             <p class="text-3xl font-extrabold text-slate-900 mt-1">${state.students.length}</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">Bugün Gelen</p>
-            <p class="text-3xl font-extrabold text-emerald-600 mt-1">${presentCount}</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <p class="text-xs font-semibold text-slate-500">Bugünkü Devamsızlık</p>
             <p class="text-3xl font-extrabold text-rose-600 mt-1">${absences.length}</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">Geç Kalan</p>
-            <p class="text-3xl font-extrabold text-amber-500 mt-1">${lateCount}</p>
+            <p class="text-xs font-semibold text-slate-500">Bu Ay Tahsilat</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatTRY(collectedThisMonth)}</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <p class="text-xs font-semibold text-slate-500">Geciken Aidat (${overduePayments.length})</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">${formatTRY(overdueTotal)}</p>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden mb-6">
-          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 text-sm">Bugün Gelmeyen Öğrenciler</h3>
-            <button onclick="navigate('attendance')" class="text-xs font-semibold text-indigo-600 hover:underline">Yoklamaya Git</button>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-sm">Bugün Gelmeyen Öğrenciler</h3>
+              <button onclick="navigate('attendance')" class="text-xs font-semibold text-indigo-600 hover:underline">Yoklamaya Git</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${absences.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Bugün kayıtlı devamsız yok.</div>` : absences.map(a => {
+                const s = state.students.find(st => String(st.id) === String(a.student_id));
+                if (!s) return '';
+                return `
+                  <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} <span class="text-xs text-indigo-600">${escapeHtml(s.classId)}</span></p>
+                      <p class="text-xs text-slate-500">Veli: ${escapeHtml(s.parentName)}</p>
+                    </div>
+                    <a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, todayStr))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a>
+                  </div>`;
+              }).join('')}
+            </div>
           </div>
-          <div class="divide-y divide-slate-100">
-            ${absences.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Bugün kayıtlı devamsız yok.</div>` : absences.map(a => {
-              const s = state.students.find(st => String(st.id) === String(a.student_id));
-              if (!s) return '';
-              const msg = buildAbsenceMessage(s, todayStr);
-              return `
-                <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} <span class="text-xs font-medium text-indigo-600 ml-1">${escapeHtml(s.classId)}</span></p>
-                    <p class="text-xs text-slate-500">Veli: ${escapeHtml(s.parentName)}${a.note ? ` • Not: ${escapeHtml(a.note)}` : ''}</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <a href="tel:${escapeHtml(normalizePhone(s.phone))}" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Ara</a>
-                    <a href="${buildWhatsAppUrl(s.phone, msg)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">WhatsApp</a>
-                  </div>
-                </div>`;
-            }).join('')}
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-sm">Geciken Ödemeler</h3>
+              <button onclick="navigate('payments')" class="text-xs font-semibold text-indigo-600 hover:underline">Kasaya Git</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${overduePayments.length === 0 ? `<div class="p-6 text-sm text-slate-500 text-center">Geciken aidat kaydı yok.</div>` : overduePayments.slice(0, 5).map(p => {
+                const s = state.students.find(st => String(st.id) === String(p.student_id));
+                if (!s) return '';
+                return `
+                  <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)} • ${formatTRY(p.amount)}</p>
+                      <p class="text-xs text-rose-600">${escapeHtml(p.title)} • Son: ${escapeHtml(p.due_date)}</p>
+                    </div>
+                    <a href="${buildWhatsAppUrl(s.phone, buildPaymentReminderMessage(s, p))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Hatırlat</a>
+                  </div>`;
+              }).join('')}
+            </div>
           </div>
         </div>
       `;
@@ -450,29 +571,18 @@
       });
       state.attendanceDraft.records = records;
     }
-
-    async function onAttendanceDateChange(dateStr) {
-      await initAttendanceDraft(state.attendanceDraft.selectedClassId, dateStr);
-      render();
-    }
-
-    async function onAttendanceClassChange(classId) {
-      await initAttendanceDraft(classId, state.attendanceDraft.date);
-      render();
-    }
-
+    async function onAttendanceDateChange(dateStr) { await initAttendanceDraft(state.attendanceDraft.selectedClassId, dateStr); render(); }
+    async function onAttendanceClassChange(classId) { await initAttendanceDraft(classId, state.attendanceDraft.date); render(); }
     function cycleStudentStatus(id) {
       const rec = state.attendanceDraft.records[id];
       if (!rec) return;
       rec.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(rec.status) + 1) % STATUS_CYCLE.length];
       render();
     }
-
     function setStudentNote(id, value) {
       if (!state.attendanceDraft.records[id]) state.attendanceDraft.records[id] = { status: 'present', note: '' };
       state.attendanceDraft.records[id].note = value;
     }
-
     function markAllPresent() {
       const classId = state.attendanceDraft.selectedClassId;
       const list = state.students.filter(s => s.classId === classId);
@@ -497,75 +607,52 @@
         note: (rec.note || '').trim() || null,
       }));
       if (!rows.length) return showToast('Bu sınıfta öğrenci yok.', 'error');
-
-      state.savingAttendance = true;
-      render();
+      state.savingAttendance = true; render();
       try {
         const { error } = await sb.from('attendance').upsert(rows, { onConflict: 'student_id,session_date' });
         if (error) return showToast('Yoklama kaydedilemedi: ' + error.message, 'error');
-
         await fetchAttendanceToday();
         state.attendanceSelectedDateRows = await fetchAttendanceByDate(date);
-
         const absentList = rows
           .filter(r => r.status === 'absent')
           .map(r => ({ student: state.students.find(s => String(s.id) === String(r.student_id)), note: r.note }))
           .filter(x => x.student);
-
         document.getElementById('summary-subtitle').textContent = `${classId} • ${date} • ${rows.length} kayıt`;
         document.getElementById('attendance-summary-body').innerHTML = absentList.length === 0
           ? `<p class="text-sm text-slate-600">Devamsız öğrenci yok.</p>`
-          : absentList.map(({ student: s, note }) => {
-              const msg = buildAbsenceMessage(s, date);
-              return `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 mb-2">
-                  <div>
-                    <p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)}</p>
-                    <p class="text-xs text-slate-500">${escapeHtml(s.parentName)}${note ? ` • ${escapeHtml(note)}` : ''}</p>
-                  </div>
-                  <a href="${buildWhatsAppUrl(s.phone, msg)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold shrink-0">WhatsApp</a>
-                </div>`;
-            }).join('');
+          : absentList.map(({ student: s, note }) => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 mb-2">
+                <div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)}</p><p class="text-xs text-slate-500">${escapeHtml(s.parentName)}${note ? ` • ${escapeHtml(note)}` : ''}</p></div>
+                <a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, date))}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold shrink-0">WhatsApp</a>
+              </div>`).join('');
         openModal('modal-attendance-summary');
         showToast('Yoklama Supabase’e kaydedildi.');
-      } finally {
-        state.savingAttendance = false;
-        render();
-      }
+      } finally { state.savingAttendance = false; render(); }
     }
 
     function renderAttendance() {
       const classId = state.attendanceDraft.selectedClassId;
       const list = state.students.filter(s => s.classId === classId);
       const counts = { present: 0, absent: 0, late: 0, excused: 0 };
-      list.forEach(s => {
-        const st = state.attendanceDraft.records[s.id]?.status || 'present';
-        counts[st] = (counts[st] || 0) + 1;
-      });
+      list.forEach(s => { const st = state.attendanceDraft.records[s.id]?.status || 'present'; counts[st] = (counts[st] || 0) + 1; });
 
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-900">Yoklama</h2>
-            <p class="text-xs text-slate-500">Durumu değiştirmek için karta tıkla; notu kutuya yaz.</p>
-          </div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Yoklama</h2><p class="text-xs text-slate-500">Durumu değiştirmek için karta tıkla; notu kutuya yaz.</p></div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="markAllPresent()" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">Tümünü Geldi Yap</button>
             <input type="date" value="${state.attendanceDraft.date}" onchange="onAttendanceDateChange(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm" />
           </div>
         </div>
-
         <div class="flex gap-2 overflow-x-auto pb-2 mb-3">
           ${state.classes.map(c => `<button onclick="onAttendanceClassChange('${c.id}')" class="px-4 py-2 rounded-xl border text-xs font-bold shrink-0 ${c.id === classId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">${escapeHtml(c.name)}</button>`).join('')}
         </div>
-
         <div class="grid grid-cols-4 gap-2 mb-4">
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"><span class="text-[11px] font-semibold text-emerald-700 block">Geldi</span><span class="text-base font-extrabold text-emerald-800">${counts.present}</span></div>
           <div class="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"><span class="text-[11px] font-semibold text-rose-700 block">Gelmedi</span><span class="text-base font-extrabold text-rose-800">${counts.absent}</span></div>
           <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center"><span class="text-[11px] font-semibold text-amber-700 block">Geç</span><span class="text-base font-extrabold text-amber-800">${counts.late}</span></div>
           <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-center"><span class="text-[11px] font-semibold text-sky-700 block">İzinli</span><span class="text-base font-extrabold text-sky-800">${counts.excused}</span></div>
         </div>
-
         <div class="space-y-2.5 mb-24">
           ${list.length === 0 ? `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500 text-center">Bu sınıfta kayıtlı öğrenci yok.</div>` : list.map(s => {
             const rec = state.attendanceDraft.records[s.id] || { status: 'present', note: '' };
@@ -573,10 +660,7 @@
             return `
               <div class="p-4 rounded-2xl border bg-white ${meta.bg} transition">
                 <div onclick="cycleStudentStatus('${s.id}')" class="cursor-pointer flex items-center justify-between gap-3">
-                  <div>
-                    <p class="text-sm font-bold text-slate-900">${escapeHtml(s.name)}</p>
-                    <p class="text-xs text-slate-600">Veli: ${escapeHtml(s.parentName)} • ${escapeHtml(s.phone)}</p>
-                  </div>
+                  <div><p class="text-sm font-bold text-slate-900">${escapeHtml(s.name)}</p><p class="text-xs text-slate-600">Veli: ${escapeHtml(s.parentName)} • ${escapeHtml(s.phone)}</p></div>
                   <div class="flex items-center gap-2 shrink-0">
                     ${rec.status === 'absent' ? `<a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, state.attendanceDraft.date))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">WP</a>` : ''}
                     <span class="px-3 py-1.5 rounded-xl text-xs font-bold ${meta.badge}">${meta.label}</span>
@@ -588,12 +672,9 @@
               </div>`;
           }).join('')}
         </div>
-
         <div class="fixed bottom-16 lg:bottom-4 inset-x-0 lg:left-64 px-4 z-20">
           <div class="max-w-6xl mx-auto flex justify-end">
-            <button onclick="saveAttendance()" ${state.savingAttendance ? 'disabled' : ''} class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-bold shadow-lg">
-              ${state.savingAttendance ? 'Kaydediliyor...' : 'Yoklamayı Kaydet'}
-            </button>
+            <button onclick="saveAttendance()" ${state.savingAttendance ? 'disabled' : ''} class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-bold shadow-lg">${state.savingAttendance ? 'Kaydediliyor...' : 'Yoklamayı Kaydet'}</button>
           </div>
         </div>
       `;
@@ -603,22 +684,14 @@
       const q = state.studentSearch.toLocaleLowerCase('tr-TR');
       const filtered = state.students.filter(s => {
         const classMatch = state.studentClassFilter === 'ALL' || s.classId === state.studentClassFilter;
-        const textMatch = !q
-          || s.name.toLocaleLowerCase('tr-TR').includes(q)
-          || s.parentName.toLocaleLowerCase('tr-TR').includes(q)
-          || String(s.phone || '').includes(q);
+        const textMatch = !q || s.name.toLocaleLowerCase('tr-TR').includes(q) || s.parentName.toLocaleLowerCase('tr-TR').includes(q) || String(s.phone || '').includes(q);
         return classMatch && textMatch;
       });
-
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-900">Öğrenciler (${filtered.length}/${state.students.length})</h2>
-            <p class="text-xs text-slate-500">Arama, sınıf filtreleme, düzenleme ve veli iletişimi</p>
-          </div>
+          <div><h2 class="text-2xl font-bold text-slate-900">Öğrenciler (${filtered.length}/${state.students.length})</h2><p class="text-xs text-slate-500">Arama, sınıf filtreleme, düzenleme ve veli iletişimi</p></div>
           <button onclick="openNewStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Yeni Öğrenci</button>
         </div>
-
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-4 flex flex-col sm:flex-row gap-2.5">
           <input type="search" value="${escapeHtml(state.studentSearch)}" oninput="state.studentSearch = this.value; render();" placeholder="Öğrenci adı, veli veya telefon ara..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
           <select onchange="state.studentClassFilter = this.value; render();" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
@@ -626,17 +699,10 @@
             ${state.classes.map(c => `<option value="${c.id}" ${state.studentClassFilter === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
           </select>
         </div>
-
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
           <table class="w-full text-left text-sm min-w-[640px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-              <tr>
-                <th class="px-5 py-3">Öğrenci</th>
-                <th class="px-5 py-3">Sınıf</th>
-                <th class="px-5 py-3">Veli</th>
-                <th class="px-5 py-3">Telefon</th>
-                <th class="px-5 py-3 text-right">İşlemler</th>
-              </tr>
+              <tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Sınıf</th><th class="px-5 py-3">Veli</th><th class="px-5 py-3">Telefon</th><th class="px-5 py-3 text-right">İşlemler</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${filtered.length === 0 ? `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>` : filtered.map(s => {
@@ -663,11 +729,135 @@
       `;
     }
 
+    function renderPayments() {
+      const q = state.paymentSearch.toLocaleLowerCase('tr-TR');
+      const enriched = state.payments.map(p => ({
+        ...p,
+        effStatus: effectivePaymentStatus(p),
+        student: state.students.find(s => String(s.id) === String(p.student_id)),
+      }));
+      const filtered = enriched.filter(p => {
+        const statusMatch = state.paymentFilter === 'ALL' || p.effStatus === state.paymentFilter;
+        const name = (p.student?.name || '').toLocaleLowerCase('tr-TR');
+        const title = (p.title || '').toLocaleLowerCase('tr-TR');
+        const textMatch = !q || name.includes(q) || title.includes(q);
+        return statusMatch && textMatch;
+      });
+
+      const paidTotal = enriched.filter(p => p.effStatus === 'paid').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const pendingTotal = enriched.filter(p => p.effStatus === 'pending').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const overdueTotal = enriched.filter(p => p.effStatus === 'overdue').reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div><h2 class="text-2xl font-bold text-slate-900">Ödemeler / Aidat</h2><p class="text-xs text-slate-500">Tahsilat, vade takibi ve veli hatırlatmaları</p></div>
+          <button onclick="openNewPaymentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Aidat Ekle</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Tahsil Edilen</p><p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatTRY(paidTotal)}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Bekleyen</p><p class="text-2xl font-extrabold text-amber-600 mt-1">${formatTRY(pendingTotal)}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">Geciken</p><p class="text-2xl font-extrabold text-rose-600 mt-1">${formatTRY(overdueTotal)}</p></div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-4 flex flex-col sm:flex-row gap-2.5">
+          <input type="search" value="${escapeHtml(state.paymentSearch)}" oninput="state.paymentSearch = this.value; render();" placeholder="Öğrenci veya aidat başlığı ara..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          <div class="flex gap-1.5 flex-wrap">
+            ${[['ALL', 'Tümü'], ['overdue', 'Geciken'], ['pending', 'Bekleyen'], ['paid', 'Ödendi']].map(([val, lbl]) => `
+              <button onclick="state.paymentFilter = '${val}'; render();" class="px-3 py-2 rounded-xl text-xs font-bold border ${state.paymentFilter === val ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-sm min-w-[740px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+              <tr><th class="px-5 py-3">Öğrenci</th><th class="px-5 py-3">Açıklama</th><th class="px-5 py-3">Tutar</th><th class="px-5 py-3">Son Tarih</th><th class="px-5 py-3">Durum</th><th class="px-5 py-3 text-right">İşlemler</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.length === 0 ? `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Ödeme kaydı bulunamadı.</td></tr>` : filtered.map(p => {
+                const meta = PAYMENT_META[p.effStatus] || PAYMENT_META.pending;
+                const s = p.student;
+                return `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(s?.name || 'Bilinmeyen')}<span class="block text-[11px] font-normal text-slate-500">${escapeHtml(s?.classId || '')}</span></td>
+                    <td class="px-5 py-3.5 text-slate-700">${escapeHtml(p.title)}${p.payment_method ? `<span class="block text-[11px] text-slate-400">${escapeHtml(p.payment_method)}</span>` : ''}</td>
+                    <td class="px-5 py-3.5 font-bold text-slate-900">${formatTRY(p.amount)}</td>
+                    <td class="px-5 py-3.5 text-slate-600">${escapeHtml(p.due_date)}${p.paid_at ? `<span class="block text-[11px] text-emerald-600">Ödendi: ${escapeHtml(p.paid_at)}</span>` : ''}</td>
+                    <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${meta.badge}">${meta.label}</span></td>
+                    <td class="px-5 py-3.5">
+                      <div class="flex items-center justify-end gap-1.5">
+                        ${p.effStatus !== 'paid' ? `<button onclick="markPaymentPaid('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Ödendi</button>` : ''}
+                        ${s?.phone && p.effStatus !== 'paid' ? `<a href="${buildWhatsAppUrl(s.phone, buildPaymentReminderMessage(s, p))}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">WP</a>` : ''}
+                        <button onclick="handleDeletePayment('${p.id}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">Sil</button>
+                      </div>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openNewPaymentModal() {
+      if (!state.students.length) return showToast('Önce en az bir öğrenci eklemelisin.', 'error');
+      document.getElementById('payment-student-id').innerHTML = state.students
+        .map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.classId)})</option>`).join('');
+      document.getElementById('payment-due-date').value = todayStr;
+      openModal('modal-new-payment');
+    }
+
+    async function handleAddPayment(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('payment-student-id').value;
+      const title = document.getElementById('payment-title').value.trim();
+      const amount = Number(document.getElementById('payment-amount').value);
+      const dueDate = document.getElementById('payment-due-date').value;
+      const status = document.getElementById('payment-status').value;
+      const method = document.getElementById('payment-method').value || null;
+      const note = document.getElementById('payment-note').value.trim() || null;
+
+      const { error } = await sb.from('payments').insert({
+        institution_id: state.profile.institution_id,
+        student_id: studentId,
+        title,
+        amount,
+        due_date: dueDate,
+        paid_at: status === 'paid' ? todayStr : null,
+        status,
+        payment_method: method,
+        note,
+      });
+      if (error) return showToast('Aidat eklenemedi: ' + error.message, 'error');
+      e.target.reset();
+      closeModal('modal-new-payment');
+      await fetchPayments();
+      render();
+      showToast('Aidat kaydı Supabase’e eklendi.');
+    }
+
+    async function markPaymentPaid(id) {
+      const { error } = await sb.from('payments').update({ status: 'paid', paid_at: todayStr }).eq('id', id);
+      if (error) return showToast('Güncellenemedi: ' + error.message, 'error');
+      await fetchPayments();
+      render();
+      showToast('Ödeme "Ödendi" olarak işaretlendi.');
+    }
+
+    async function handleDeletePayment(id) {
+      if (!confirm('Bu ödeme kaydını silmek istediğine emin misin?')) return;
+      const { error } = await sb.from('payments').delete().eq('id', id);
+      if (error) return showToast('Silinemedi: ' + error.message, 'error');
+      await fetchPayments();
+      render();
+      showToast('Ödeme kaydı silindi.');
+    }
+
     function openNewStudentModal() {
       document.getElementById('new-student-class').innerHTML = state.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       openModal('modal-new-student');
     }
-
     function openEditStudentModal(id) {
       const s = state.students.find(st => String(st.id) === String(id));
       if (!s) return;
@@ -675,11 +865,9 @@
       document.getElementById('edit-student-name').value = s.name;
       document.getElementById('edit-student-parent').value = s.parentName;
       document.getElementById('edit-student-phone').value = s.phone;
-      const sel = document.getElementById('edit-student-class');
-      sel.innerHTML = state.classes.map(c => `<option value="${c.id}" ${c.id === s.classId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('edit-student-class').innerHTML = state.classes.map(c => `<option value="${c.id}" ${c.id === s.classId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       openModal('modal-edit-student');
     }
-
     async function handleAddStudent(e) {
       e.preventDefault();
       const name = document.getElementById('new-student-name').value.trim();
@@ -696,7 +884,6 @@
       render();
       showToast(`${name} Supabase’e kaydedildi.`);
     }
-
     async function handleUpdateStudent(e) {
       e.preventDefault();
       const id = document.getElementById('edit-student-id').value;
@@ -714,14 +901,13 @@
       render();
       showToast(`${name} güncellendi.`);
     }
-
     async function handleDeleteStudent(id) {
       const s = state.students.find(st => String(st.id) === String(id));
       if (!s) return;
-      if (!confirm(`"${s.name}" kaydını silmek istediğine emin misin? (İlişkili yoklama kayıtları da etkilenebilir.)`)) return;
+      if (!confirm(`"${s.name}" kaydını silmek istediğine emin misin? (İlişkili yoklama ve aidat kayıtları da etkilenebilir.)`)) return;
       const { error } = await sb.from('students').delete().eq('id', id);
       if (error) return showToast('Silinemedi: ' + error.message, 'error');
-      await fetchStudents();
+      await Promise.all([fetchStudents(), fetchPayments()]);
       await initAttendanceDraft(state.attendanceDraft.selectedClassId, state.attendanceDraft.date);
       render();
       showToast(`${s.name} silindi.`);
