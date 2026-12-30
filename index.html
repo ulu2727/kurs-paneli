@@ -40,7 +40,7 @@
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col lg:flex-row">
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <!-- AUTH LOGIN GATE -->
+  <!-- AUTH LOGIN / SIGNUP GATE -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 sm:p-7">
       <div class="flex items-center gap-3 mb-5">
@@ -48,11 +48,17 @@
           <i data-lucide="graduation-cap" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold text-slate-900">EtütPro Giriş</h1>
-          <p class="text-xs text-slate-500">Kurum veya öğretmen hesabınızla oturum açın</p>
+          <h1 class="text-lg font-bold text-slate-900">EtütPro</h1>
+          <p class="text-xs text-slate-500">Kurum, muhasebe ve öğretmen girişi</p>
         </div>
       </div>
-      <form onsubmit="handleLogin(event)" class="space-y-4">
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 mb-4">
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs">Giriş Yap</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Kayıt Ol</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">E-posta</label>
           <input type="email" id="login-email" required placeholder="mudur@kurum.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
@@ -64,6 +70,47 @@
         <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
         <button type="submit" id="login-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Giriş Yap</button>
       </form>
+
+      <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad *</label>
+          <input type="text" id="signup-name" required placeholder="Örn: Ayşe Demir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kurum Kodu / ID (Varsa)</label>
+          <input type="text" id="signup-inst-id" placeholder="Müdürden aldığınız kurum ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">E-posta *</label>
+          <input type="email" id="signup-email" required placeholder="ogretmen@kurum.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Şifre (en az 6 karakter) *</label>
+          <input type="password" id="signup-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <p class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2">
+          Kayıt sonrası hesabınız <strong>onay bekleyen öğretmen</strong> olarak açılır; kurum müdürü onaylayınca panel açılır.
+        </p>
+        <p id="signup-feedback" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
+        <button type="submit" id="signup-btn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Onay İçin Kayıt Ol</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PENDING APPROVAL SCREEN -->
+  <div id="pending-screen" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+        <i data-lucide="clock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Müdür Onayı Bekleniyor</h2>
+        <p class="text-xs text-slate-600 mt-1" id="pending-desc">Hesabınız oluşturuldu. Güvenlik gereği kurum verileri onaylanmadan açılmaz.</p>
+      </div>
+      <div class="flex gap-2 justify-center">
+        <button type="button" onclick="loadUserContextAndData()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Durumu Yenile</button>
+        <button type="button" onclick="handleLogout()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">Çıkış Yap</button>
+      </div>
     </div>
   </div>
 
@@ -122,36 +169,50 @@
   <!-- MOBILE NAV -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 no-print" id="mobile-nav"></nav>
 
-  <!-- MODAL: Profilim & Kurum Bilgisi -->
+  <!-- MODAL: Profilim, Kurum Bilgisi & Personel Onayı -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs no-print">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div>
           <h3 class="font-bold text-slate-900 text-base">Profilim &amp; Kurum Bilgisi</h3>
-          <p class="text-xs text-slate-500">Yetki ve kurum eşleşmesi</p>
+          <p class="text-xs text-slate-500">Yetki, kurum ID ve personel onayları</p>
         </div>
         <button onclick="closeModal('modal-profile')" class="p-1.5 rounded-lg text-slate-400 hover:bg-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="handleSaveProfile(event)" class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad</label>
-          <input type="text" id="profile-full-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="block text-[11px] text-slate-500">Rol</span>
-            <span class="text-xs font-bold text-slate-900" id="profile-role-text">-</span>
+      <div class="p-5 max-h-[80vh] overflow-y-auto space-y-5">
+        <form onsubmit="handleSaveProfile(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad</label>
+            <input type="text" id="profile-full-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="block text-[11px] text-slate-500">Kurum</span>
-            <span class="text-xs font-bold text-slate-900 truncate block" id="profile-inst-text">-</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="block text-[11px] text-slate-500">Rol</span>
+              <span class="text-xs font-bold text-slate-900" id="profile-role-text">-</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="block text-[11px] text-slate-500">Kurum</span>
+              <span class="text-xs font-bold text-slate-900 truncate block" id="profile-inst-text">-</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="block text-[11px] text-slate-500">Kurum ID</span>
+              <span class="text-[11px] font-mono text-slate-700 truncate block" id="profile-inst-id-text">-</span>
+            </div>
           </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Kapat</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Kaydet</button>
+          </div>
+        </form>
+
+        <div id="staff-approval-section" class="hidden pt-4 border-t border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Kurum Personeli &amp; Onay Bekleyenler</h4>
+            <button type="button" onclick="fetchStaffProfiles()" class="text-xs font-semibold text-indigo-600 hover:underline">Yenile</button>
+          </div>
+          <div id="staff-profiles-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white"></div>
         </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Kapat</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Kaydet</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -608,7 +669,7 @@
     };
 
     const state = {
-      session: null, profile: null, institution: null, activeView: 'dashboard',
+      session: null, profile: null, institution: null, staffProfiles: [], activeView: 'dashboard',
       classes: DEFAULT_CLASSES.map(c => ({ ...c })),
       students: [], payments: [], expenses: [], examResults: [],
       attendanceHistory: [], attendanceToday: [], attendanceSelectedDateRows: [],
@@ -700,13 +761,92 @@
     function buildAbsenceMessage(s, d) { return `Sayın ${s.parentName || 'Velimiz'}, öğrencimiz ${s.name} ${d} tarihinde derse katılmamıştır. — ${state.institution?.name || 'EtütPro'}`; }
     function buildPaymentReminderMessage(s, p) { return `Sayın ${s.parentName || 'Velimiz'}, ${s.name} için "${p.title}" (kalan: ${formatTRY(getRemainingAmount(p))}, son tarih: ${p.due_date}) hatırlatması. — ${state.institution?.name || 'EtütPro'}`; }
 
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('tab-login').className = `py-2 rounded-lg text-xs font-bold ${isLogin ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+      document.getElementById('tab-signup').className = `py-2 rounded-lg text-xs font-bold ${!isLogin ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const fb = document.getElementById('signup-feedback'), btn = document.getElementById('signup-btn');
+      fb.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+      try {
+        const fullName = document.getElementById('signup-name').value.trim();
+        const instId = document.getElementById('signup-inst-id').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
+        const { data, error } = await sb.auth.signUp({
+          email, password,
+          options: { data: { full_name: fullName, institution_id: instId || null } }
+        });
+        if (error) {
+          fb.className = 'text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2';
+          fb.textContent = 'Kayıt hatası: ' + error.message;
+          fb.classList.remove('hidden'); return;
+        }
+        fb.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+        fb.textContent = data?.session
+          ? 'Hesabınız açıldı; müdür onayı bekleniyor.'
+          : 'Kayıt alındı. E-postanızı doğrulayıp giriş yapın; ardından müdür onayı beklenecektir.';
+        fb.classList.remove('hidden');
+        e.target.reset();
+      } finally { btn.disabled = false; btn.textContent = 'Onay İçin Kayıt Ol'; }
+    }
+
     function openProfileModal() {
       if (!state.session) return;
       document.getElementById('profile-full-name').value = state.profile?.full_name || '';
       document.getElementById('profile-role-text').textContent = state.profile?.role || getRoleKey();
       document.getElementById('profile-inst-text').textContent = state.institution?.name || '-';
+      document.getElementById('profile-inst-id-text').textContent = state.profile?.institution_id || '-';
+      const sec = document.getElementById('staff-approval-section');
+      sec.classList.toggle('hidden', !canManageClasses());
+      if (canManageClasses()) fetchStaffProfiles();
       openModal('modal-profile');
     }
+
+    async function fetchStaffProfiles() {
+      const { data, error } = await sb.from('profiles').select('id, full_name, role, is_approved').eq('institution_id', state.profile.institution_id).order('full_name');
+      if (error) return showToast('Personel listesi alınamadı: ' + error.message, 'error');
+      state.staffProfiles = data || [];
+      renderStaffProfiles();
+    }
+
+    function renderStaffProfiles() {
+      const el = document.getElementById('staff-profiles-list');
+      if (!state.staffProfiles.length) { el.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">Kayıtlı personel yok.</div>`; return; }
+      el.innerHTML = state.staffProfiles.map(p => {
+        const isSelf = String(p.id) === String(state.session.user.id);
+        return `
+          <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.full_name || 'İsimsiz')}</p>
+              <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${p.is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.is_approved ? 'Onaylı' : 'Onay Bekliyor'}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select id="staff-role-${p.id}" ${isSelf ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold">
+                <option value="ogretmen" ${p.role === 'ogretmen' ? 'selected' : ''}>Öğretmen</option>
+                <option value="muhasebe" ${p.role === 'muhasebe' ? 'selected' : ''}>Muhasebe</option>
+                <option value="admin" ${p.role === 'admin' ? 'selected' : ''}>Müdür</option>
+              </select>
+              <button type="button" ${isSelf ? 'disabled' : ''} onclick="handleApproveStaff('${p.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 disabled:opacity-40 text-white text-xs font-semibold">Onayla</button>
+              ${p.is_approved && !isSelf ? `<button type="button" onclick="handleApproveStaff('${p.id}', false)" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold">Askıya Al</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function handleApproveStaff(userId, approveFlag) {
+      const role = document.getElementById(`staff-role-${userId}`)?.value || 'ogretmen';
+      const { error } = await sb.rpc('approve_staff_member', { target_user_id: userId, new_role: role, approve_flag: approveFlag });
+      if (error) return showToast('Onay güncellenemedi: ' + error.message, 'error');
+      await fetchStaffProfiles();
+      showToast(approveFlag ? 'Personel onaylandı.' : 'Personel askıya alındı.');
+    }
+
     async function handleSaveProfile(e) {
       e.preventDefault();
       const fullName = document.getElementById('profile-full-name').value.trim();
@@ -732,17 +872,30 @@
     }
     async function handleLogout() {
       await sb.auth.signOut();
-      state.session = null; state.profile = null; state.institution = null;
+      state.session = null; state.profile = null; state.institution = null; state.staffProfiles = [];
       state.students = []; state.payments = []; state.expenses = []; state.examResults = [];
       state.attendanceHistory = []; state.attendanceToday = []; state.attendanceSelectedDateRows = [];
+      document.getElementById('pending-screen').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
     async function loadUserContextAndData() {
       const userId = state.session.user.id;
-      const { data: profile, error: profErr } = await sb.from('profiles').select('id, full_name, role, institution_id').eq('id', userId).maybeSingle();
-      if (profErr || !profile?.institution_id) { showToast('Profil veya kurum eşleşmesi bulunamadı. Yöneticinizle görüşün.', 'error'); return; }
+      const { data: profile, error: profErr } = await sb.from('profiles').select('id, full_name, role, institution_id, is_approved').eq('id', userId).maybeSingle();
+      if (profErr || !profile) {
+        document.getElementById('pending-desc').textContent = 'Profil kaydınız henüz oluşmamış. Yöneticinizle görüşün.';
+        document.getElementById('pending-screen').classList.remove('hidden');
+        return;
+      }
       state.profile = profile;
+      if (!profile.is_approved || !profile.institution_id) {
+        document.getElementById('pending-desc').textContent = !profile.institution_id
+          ? 'Hesabınız henüz bir kuruma bağlanmamış. Müdürünüzün sizi onaylamasını bekleyin.'
+          : 'Hesabınız onay bekliyor. Kurum müdürü onayladığında "Durumu Yenile"ye basın.';
+        document.getElementById('pending-screen').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('pending-screen').classList.add('hidden');
       loadSavedClasses();
       const { data: inst, error: instErr } = await sb.from('institutions').select('id, name').eq('id', profile.institution_id).maybeSingle();
       if (instErr) console.warn('institutions okunamadı:', instErr.message);
@@ -1140,7 +1293,7 @@
       sb.auth.onAuthStateChange(async (_e, s) => {
         state.session = s;
         if (s) { document.getElementById('auth-screen').classList.add('hidden'); await loadUserContextAndData(); }
-        else document.getElementById('auth-screen').classList.remove('hidden');
+        else { document.getElementById('pending-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); }
       });
     });
   </script>
