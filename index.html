@@ -1,4 +1,4 @@
-html_content = '''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -446,8 +446,8 @@ html_content = '''<!DOCTYPE html>
           </select>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-partial-payment')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">İptal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Tahsilatı İşle</button>
+          <button type="button" onclick="closeModal('modal-partial-payment')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Tahsilatı İşle</button>
         </div>
       </form>
     </div>
@@ -550,8 +550,8 @@ html_content = '''<!DOCTYPE html>
           <input type="text" id="expense-note" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-new-expense')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">İptal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Gider Kaydet</button>
+          <button type="button" onclick="closeModal('modal-new-expense')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Gider Kaydet</button>
         </div>
       </form>
     </div>
@@ -645,7 +645,7 @@ html_content = '''<!DOCTYPE html>
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
     function normalizePhone(raw) {
-      const digits = String(raw || '').replace(/\\D/g, '');
+      const digits = String(raw || '').replace(/\D/g, '');
       if (!digits) return '';
       if (digits.startsWith('90')) return digits;
       if (digits.startsWith('0')) return '9' + digits;
@@ -745,11 +745,12 @@ html_content = '''<!DOCTYPE html>
 
     async function loadUserContextAndData() {
       const userId = state.session.user.id;
-      const { data: profile, error: profErr } = await sb.from('profiles').select('id, full_name, role, institution_id').eq('id', userId).single();
+      const { data: profile, error: profErr } = await sb.from('profiles').select('id, full_name, role, institution_id').eq('id', userId).maybeSingle();
       if (profErr || !profile?.institution_id) { showToast('Profil veya kurum eşleşmesi bulunamadı.', 'error'); return; }
       state.profile = profile;
       loadSavedClasses();
-      const { data: inst } = await sb.from('institutions').select('id, name').eq('id', profile.institution_id).single();
+      const { data: inst, error: instErr } = await sb.from('institutions').select('id, name').eq('id', profile.institution_id).maybeSingle();
+      if (instErr) console.warn('institutions okunamadı:', instErr.message);
       state.institution = inst || { id: profile.institution_id, name: 'EtütPro Kurum' };
       const instName = state.institution.name;
       document.getElementById('sidebar-inst-name').textContent = instName;
@@ -971,7 +972,7 @@ html_content = '''<!DOCTYPE html>
         if (error) return showToast('Yoklama kaydedilemedi: ' + error.message, 'error');
         await Promise.all([fetchAttendanceToday(), fetchAttendanceHistory()]);
         const absentList = rows.filter(r => r.status === 'absent').map(r => ({ student: state.students.find(s => String(s.id) === String(r.student_id)), note: r.note })).filter(x => x.student);
-        state.lastAbsenceSummaryText = absentList.map(x => `${x.student.name} (${x.student.phone})`).join('\\n');
+        state.lastAbsenceSummaryText = absentList.map(x => `${x.student.name} (${x.student.phone})`).join('\n');
         document.getElementById('summary-subtitle').textContent = `${getClassDisplayName(classId)} • ${date} • ${absentList.length} devamsız`;
         document.getElementById('attendance-summary-body').innerHTML = absentList.length === 0 ? `<p class="text-sm text-slate-600">Devamsız öğrenci yok.</p>` : absentList.map(({ student: s, note }) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 mb-2"><div><p class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)}</p><p class="text-xs text-slate-500">${escapeHtml(s.parentName)}${note ? ` • ${escapeHtml(note)}` : ''}</p></div><a href="${buildWhatsAppUrl(s.phone, buildAbsenceMessage(s, date))}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold shrink-0">WhatsApp</a></div>`).join('');
         openModal('modal-attendance-summary'); showToast('Yoklama kaydedildi.');
@@ -1043,7 +1044,7 @@ html_content = '''<!DOCTYPE html>
     async function handleImportStudentsCsv(e) {
       e.preventDefault();
       const raw = document.getElementById('students-csv-text').value || '';
-      const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const rows = [];
       for (const line of lines) {
         const sep = line.includes(';') ? ';' : ',';
@@ -1291,7 +1292,7 @@ html_content = '''<!DOCTYPE html>
 
     function downloadCsvFile(filename, rows) {
       const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const content = '\\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\\r\\n');
+      const content = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
       const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename;
@@ -1359,19 +1360,3 @@ html_content = '''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
-
-# Fix double-escaped sequences inside the JS template so the generated HTML is valid JS
-fixed_html = (
-    html_content
-    .replace("replace(/\\\\D/g, '')", "replace(/\\D/g, '')")
-    .replace("split(/\\\\r?\\\\n/)", "split(/\\r?\\n/)")
-    .replace("join('\\\\n')", "join('\\n')")
-    .replace("content = '\\\\uFEFF'", "content = '\\uFEFF'")
-    .replace("join('\\\\r\\\\n')", "join('\\r\\n')")
-)
-
-with open('index.html', 'w', encoding='utf-8') as f:
-    f.write(fixed_html)
-
-print("Wrote index.html, bytes:", len(fixed_html.encode('utf-8')), "lines:", fixed_html.count('\n') + 1)
